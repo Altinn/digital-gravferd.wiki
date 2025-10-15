@@ -1,7 +1,7 @@
 # Managing funerals (Legacy Approach)
 
 !!! warning "Deprecated"
-    This page describes the legacy approach for managing funerals. For the recommended approach using structured data, please see [Managing funerals (Structured API)](api-pattern-manage-funerals-structured.md).
+    This page describes the legacy approach for managing funerals. For the recommended approach using structured data, please see [Managing funerals (Structured API)](integration-pattern-push).
 
 !!! note
     Funeral homes will be using the `dgm/api/funeral-home` endpoints to manage funerals, while graveyard authorities will be

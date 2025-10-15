@@ -113,5 +113,5 @@ See the API pattern pages for more information on how to use the events.
 
 ## Next Steps
 
-1. Learn how to [retrieve structured data](integration-retrieve-structured.md) after an event
-2. Understand [common workflows](common-workflows.md) for event-driven integration
+1. Learn how to [retrieve structured data](integration-pattern-pull) after an event
+2. Understand [common workflows](integration-common-workflows) for event-driven integration

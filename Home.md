@@ -1,3 +1,3 @@
 Velkommen til Digital Gravferdsmelding Wiki!
 
-Gå til [integrasjonsguide her](/integration-guide/index.md)
+Gå til [integrasjonsguide her](integration-index)

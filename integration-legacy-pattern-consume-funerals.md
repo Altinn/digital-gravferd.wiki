@@ -1,7 +1,7 @@
 # Standard data access pattern (Legacy Approach)
 
 !!! warning "Deprecated"
-    This page describes the legacy approach for consuming funeral data. For the recommended approach using structured data, please see [Consuming funerals (Structured API)](api-pattern-consume-funerals-structured.md).
+    This page describes the legacy approach for consuming funeral data. For the recommended approach using structured data, please see [Consuming funerals (Structured API)](integration-pattern-pull.md).
 
 !!! note
     Funeral homes will be using the `dgm/api/funeral-home` endpoints, while graveyard authorities will be using the

@@ -37,7 +37,7 @@ sequenceDiagram
     Altinn->>DGM: Signature confirmation
 ```
 
-[Learn how to set funeral responsibility →](integration-set-responsibility.md)
+[Learn how to set funeral responsibility →](integration-pattern-set-responsibility.md)
 
 ### 2. Submitting Funeral Data
 
@@ -50,7 +50,7 @@ sequenceDiagram
     DGM-->>Other Systems: Broadcast funeral update event
 ```
 
-[Learn how to submit structured funeral data →](integration-submit-structured.md)
+[Learn how to submit structured funeral data →](integration-pattern-push.md)
 
 ### 3. Consuming Funeral Data
 
@@ -63,16 +63,16 @@ sequenceDiagram
     DGM->>Your System: Return structured data
 ```
 
-[Learn how to consume funeral data →](integration-retrieve-structured.md)
+[Learn how to consume funeral data →](integration-pattern-pull.md)
 
 ## Getting Started
 
 New to DGM integration? Follow these steps:
 
-1. [Set up authentication](authentication.md) to access the API
-2. [Configure event subscriptions](integration-events.md) to receive updates
+1. [Set up authentication](integration-authentication.md) to access the API
+2. [Configure event subscriptions](integration-pattern-events.md) to receive updates
 3. Implement the [core integration patterns](#core-integration-patterns)
-4. Refer to the [API reference](api-reference.md) for detailed endpoint documentation
+4. Refer to the [API reference](integration-api-reference.md) for detailed endpoint documentation
 
 ## Need Help?
 

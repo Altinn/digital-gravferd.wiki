@@ -54,7 +54,7 @@ For the details on how to do this, please refer to the
 [Maskinporten documentation](https://docs.digdir.no/docs/Maskinporten/maskinporten_guide_apikonsument).
 
 # Step 4: Access the DGM API
-With the access token, you can now access the DGM API. The API is documented [here](api-reference.md).
+With the access token, you can now access the DGM API. The API is documented [here](integration-api-reference.md).
 
 As a funeral home, use the `dgm:funeralhome` scope and use the endpoints prefixed with `/dgm/api/funeral-home`.
 
@@ -72,4 +72,4 @@ to you. To be added to this allowlist, reach out to us.
 
 _Please check out the Altinn documentation for how to setup a subscription [here](https://docs.altinn.studio/events/subscribe-to-events/)._
 
-Read more about dgm events with its event types and resources [here](events.md).
+Read more about dgm events with its event types and resources [here](integration-pattern-events.md).
