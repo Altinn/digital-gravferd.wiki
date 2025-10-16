@@ -121,4 +121,4 @@ Common errors to handle:
 After the responsibility statement is signed, you can:
 
 1. [Submit structured funeral data](integration-pattern-push)
-2. Monitor for [event updates](integration-pattern-events.md) about the funeral
+2. Monitor for [event updates](integration-pattern-events) about the funeral

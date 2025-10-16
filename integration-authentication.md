@@ -7,7 +7,7 @@ This is the intended approach for both production and test environments.
 
 !!! info
     This section is about access to the API itself. It doesn't cover authorization for specific operations on funerals,
-    and access to certain funerals. This is covered in the [authorization](integration-authorization.md) section.
+    and access to certain funerals. This is covered in the [authorization](integration-authorization) section.
 
 If your organization have not used Maskinporten before, you'll need to get access to maskinporten firstly. You can do
 this by following the instructions [here](https://samarbeid.digdir.no/maskinporten/konsument/119).
