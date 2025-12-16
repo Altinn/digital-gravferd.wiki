@@ -56,10 +56,7 @@ For the details on how to do this, please refer to the
 # Step 4: Access the DGM API
 With the access token, you can now access the DGM API. The API is documented [here](integration-api-reference).
 
-As a funeral home, use the `dgm:funeralhome` scope and use the endpoints prefixed with `/dgm/api/funeral-home`.
-
-As a graveyard authority, use the `dgm:graveyardauthority` scope and use the endpoints prefixed with 
-`/dgm/api/graveyard-authority`.
+As a funeral home, use the `dgm:funeralhome` scope. As a graveyard authority, use the `dgm:graveyardauthority` scope.
 
 # Step 5: Subscribe to DGM events
 
