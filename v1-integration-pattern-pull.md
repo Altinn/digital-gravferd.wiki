@@ -138,5 +138,5 @@ Common errors when retrieving data:
 
 ## Next Steps
 
-1. Understand [event subscriptions](integration-pattern-events) for staying updated
+1. Understand [event subscriptions](v1-integration-pattern-events) for staying updated
 2. Learn about [common integration workflows](common-workflows)

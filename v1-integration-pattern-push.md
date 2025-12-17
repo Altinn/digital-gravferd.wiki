@@ -149,5 +149,5 @@ Common errors:
 
 ## Next Steps
 
-1. [Understand how to consume the data](integration-pattern-pull) you've submitted
-2. Learn how to [handle events](integration-pattern-events) for tracking component status
+1. [Understand how to consume the data](v1-integration-pattern-pull) you've submitted
+2. Learn how to [handle events](v1-integration-pattern-events) for tracking component status

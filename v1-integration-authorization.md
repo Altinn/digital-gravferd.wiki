@@ -2,7 +2,7 @@
 
 ## On behalf of a funeral home
 
-Read the [authentication](integration-authentication) section to learn how to authenticate. It covers which endpoints are 
+Read the [authentication](v1-integration-authentication) section to learn how to authenticate. It covers which endpoints are 
 relevant for funeral homes, as well as how to authenticate using JWT bearer or a dedicated access code.
 
 As for authorization, the endpoints prefixed with `dgm/api/funeral-home` requires the header `x-synchronization-id`. The 
@@ -85,7 +85,7 @@ If attempting to access a funeral where another funeral home is chosen, the syst
 
 ## On behalf of a graveyard authority or crematorium
 
-Read the [authentication](integration-authentication) section to learn how to authenticate. It covers which endpoints are
+Read the [authentication](v1-integration-authentication) section to learn how to authenticate. It covers which endpoints are
 relevant for graveyard authorities, as well as how to authenticate using JWT bearer or a dedicated access code.
 
 As for authorization, the endpoints prefixed with `dgm/api/graveyard-authority` requires the header `x-synchronization-id`
