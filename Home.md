@@ -6,4 +6,4 @@ The purpose of this wiki is to provide a home for the technical documentation ab
 
 # Going forward
 
-The DGM API is evolving. We are transitioning from legacy endpoints to a version API structure, and attempting to phase out the older, deprecated endpoints. Please refer to the [v2-integration-overview.md](v2-integration-overview.md) document for more details on the upcoming changes.
+The DGM API is evolving. We are transitioning from legacy endpoints to a version API structure, and attempting to phase out the older, deprecated endpoints. Please refer to the [v2-integration-overview.md](v2-integration-overview) document for more details on the upcoming changes.
