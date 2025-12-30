@@ -2,9 +2,26 @@
 
 - [Home](Home)
 
-## Version 2 (More info coming)
+## Version 2 (Preview version)
 
 - [**V2 index**](v2-integration-index)
+- [**🚀 Migration from V1**](v2-integration-migration-guide)
+- [**✨ New: Funeral Petitions**](v2-integration-pattern-funeral-petitions)
+
+**Getting Started**
+- [Setup & Prerequisites](v2-integration-getting-started)
+- [Authentication](v2-integration-authentication)
+
+**Core Patterns**
+
+- [Receiving data](v2-integration-pattern-receiving-data)
+- [Submitting data](v2-integration-pattern-submitting-data)
+
+**Reference**
+- [API Reference](v2-integration-api-reference)
+- [Integration Events](v2-integration-pattern-events)
+
+**Other**
 - [**V2 Overview**](v2-integration-overview)
 
 ---
