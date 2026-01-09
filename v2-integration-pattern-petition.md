@@ -44,7 +44,7 @@ As you might've noticed, the `data` property on the petition contains 3 parts: `
 
 New for the v2 is that the petition endpoint will return a submission ID. That ID identifies the petition you submitted, and can be used in other endpoints. 
 
-More info is coming soon..
+More info is coming soon.
 
 **Responsibility Statement**
 

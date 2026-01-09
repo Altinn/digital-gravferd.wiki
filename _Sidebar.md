@@ -5,21 +5,23 @@
 ## Version 2 (Preview version)
 
 - [**V2 index**](v2-integration-index)
+- [Change set from V1](v2-integration-change-set)
 - [**🚀 Migration from V1**](v2-integration-migration-guide)
-- [**✨ New: Funeral Petitions**](v2-integration-pattern-funeral-petitions)
+<!-- - [**✨ New: Funeral Petitions**](v2-integration-pattern-funeral-petitions) -->
 
-**Getting Started**
+<!-- **Getting Started**
 - [Setup & Prerequisites](v2-integration-getting-started)
-- [Authentication](v2-integration-authentication)
+- [Authentication](v2-integration-authentication) -->
 
 **Core Patterns**
-
+<!-- 
 - [Receiving data](v2-integration-pattern-receiving-data)
-- [Submitting data](v2-integration-pattern-submitting-data)
+- [Submitting data](v2-integration-pattern-submitting-data) -->
+- [Funeral petitions](v2-integration-pattern-petition)
 
-**Reference**
+<!-- **Reference**
 - [API Reference](v2-integration-api-reference)
-- [Integration Events](v2-integration-pattern-events)
+- [Integration Events](v2-integration-pattern-events) -->
 
 **Other**
 - [**V2 Overview**](v2-integration-overview)
