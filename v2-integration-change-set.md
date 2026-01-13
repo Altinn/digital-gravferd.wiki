@@ -113,6 +113,17 @@ In v1, this was a DateTime. From v2, this is now a DateTimeOffset.
 V1: `"2026-01-09T14:30:00"`   
 V2: `"2026-01-09T14:30:00+02:00"`
 
+### `dgm-actor-id` replaces other identifier headers
+
+In version 2, you can no longer use the following headers:
+- `x-synchronization-id`
+- `x-organization-id`
+- `x-location-id`
+
+These will now be continued as `dgm-actor-id`.
+
+In version 1, `dgm-actor-id` will be usable and will take precedence over the others.
+
 ## New features
 
 ### New endpoints for funeral-petitions
