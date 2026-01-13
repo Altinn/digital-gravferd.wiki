@@ -78,7 +78,11 @@ Please consult the [migration guide](v2-integration-migration-guide) to migrate 
 
 ### Removes `currentStatement` from funeral lookup response
 
-More info coming soon
+Previously, the funeral lookup endpoint(`POST: /dgm/api/v1/funeral-lookup`) would return a property with information about the current responsibility statement on a funeral. 
+
+This property has been removed in `POST: /dgm/api/v2/funeral-lookup`.
+
+We're considering reintroducing this functionality as a separate thing that is aligned with how v2 works. More info on this will come at a later time.
 
 ### Removes `createIfNoEdm` from payload to party endpoint
 
