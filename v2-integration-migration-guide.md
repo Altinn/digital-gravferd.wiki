@@ -8,7 +8,7 @@
 
 This document serves as a guide for migrating from v1 to v2 of the DGM API. 
 
-The full change set is [available here](v2-integration-change-set.md#change-set-for-v2).
+The full change set is [available here](v2-integration-change-set#change-set-for-v2).
 
 We aim to have v2 available early in 2026. The exact time will be announced and updated in the docs when known.
 
