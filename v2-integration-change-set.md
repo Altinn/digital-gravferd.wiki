@@ -162,7 +162,7 @@ This section aims to provide an overview of what endpoints are continued or are 
 
 ## Deprecations
 
-All v1 endpoints will be deprecated as the stable release of v2 becomes available. We encourage all our integrators to migrate to v2 as soon as possible. Hopefully everyone will be migrated in a timely manner, and possibly a deadline will be announced to be able to turn off v1. More information about this will be announced via the [newsletter](general-newsletter).
+All v1 endpoints will be deprecated as the stable release of v2 becomes available. We encourage all our integrators to migrate to v2 as soon as possible. More information about this will be announced via the [newsletter](general-newsletter).
 
 ## General information
 
