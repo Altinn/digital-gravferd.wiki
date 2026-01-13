@@ -168,7 +168,26 @@ All v1 endpoints will be deprecated as the stable release of v2 becomes availabl
 
 ### v1 and v2 flows are mutually exclusive
 
-More info coming soon.
+Version 1 and version 2 are a different set of tracks. The data we keep for v1 is not compatible with v2, and the other way around. Thus, when a funeral first receives data via v1 or v2 endpoints, the version will be locked to that version for the remaining period of that funeral. 
+
+
+This means that system providers for graveyard authorities and crematoriums must be able to handle both version 1 and version 2 while both versions exists. 
+
+System providers for funeral homes will be able to use version 1 until they are ready with version 2.*
+
+*Because a graveyard authority or crematorium won't have knowledge about what version any given funeral home system supports, we've decided that we will [introduce a constraint](#contraint-for-graveyard-authorities-and-crematoriums-during-transition).
+
+### Contraint for graveyard authorities and crematoriums during transition
+
+In extension to [v1 and v2 being mutually exclusive](#v1-and-v2-flows-are-mutually-exclusive), we've introduced another constraint to reduce data integrity problems during the transition to v2.
+
+During the transition phase from v1 to v2, graveyard authorities and crematoriums won't be allowed to POST a petition to DGM when the following conditions apply:
+- The petition specifies a funeral home
+- It is the initial POST operation on that funeral
+
+The reasons for this is that graveyard authorities and crematoriums won't know if a funeral home has a system that is compatible with version 1 or 2. And to avoid a situation where the data is not receivable by a funeral home, we've decided to block this situation entirely. In the transition phase, graveyard authorities and crematoriums should not use DGM when the conditions above applies.
+
+We expect this to apply to only a small number of funerals as we've seen a tendency of data flowing from a funeral home first most of the times.
 
 ### Versioning information
 
