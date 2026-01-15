@@ -67,18 +67,99 @@ New for the v2 is that the petition endpoint will return a submission ID. That I
 
 <!-- More info is coming soon. -->
 
-## Flow
+## How to build the petition
 
-### Submitting data
+
+
+### Responsibility Statement
+
+### Grave
+
+### Rites
+
+## Usage
+
+Overly simplified, the flow goes as illustrated below.
+
+![Illustration of flow. POST leads to signing leads to an event leads to fetching leads to POST](image.png)
+
+1. A petition is POST-ed to the system
+2. The petition is signed by the bereaved
+3. An event is issued about the funeral being updated
+4. The petition can be fetched
+
+The transition from fetching the data to posting data is relevant when updates needs to be made. For instance, the bereaved might decide they want a cremation instead of coffin burial.
+
+Most likely, funeral homes will often start with posting a petiton, while a graveyard authority/crematorium will start by receiving an event that something happened on a funeral that is relevant for them.
+
+The following sections will dive more in details into each of these steps. 
+
+### Posting Data
+
+When submitting a `petition` to `POST /dgm/api/v2/petitions`, we respond with a reference to that submission, a `submissionId`. This ID identifies the posted petition.
 
 ```mermaid
-graph TD
-    Petition[Funeral Petition] --> RS[Responsibility Statement]
-    Petition --> Grave[Grave Data]
-    Petition --> Rites[Rites Data]
+sequenceDiagram
+    participant YS as Your system
+    participant DGM
+
+    YS->>DGM: POST /dgm/api/v2/petitions
+    DGM->>YS: 200 OK: submissionId
 ```
 
-### Receiving data
+### Bereaved Signing
+
+When you post a petition and get a submission ID in return, it means the petition was accepted and that an async workflow has started. This workflow has the purpose of allowing the bereaved to see the data that was posted on their behalf and sign that they agree to that data.
+
+> IMPORTANT: For now, the user can only see the information about the responsibility statement in the Altinn app.
+
+The bereaved will receive an SMS indicating that there is a responsibility statement available for signing in their Altinn inbox. The bereaved can log into Altinn.no to find their inbox and the message from DGM. In this message, they can open the signing instance, review its content, and submit it.
+
+A submitted signing instance will trigger an internal event in DGM and result in an update in the funeral. Whenever this happens, DGM publishes an external event to both event feeds(see [Events](v2-integration-events#altinn-events)).
+
+### Receiving Event
+
+Altinn Events will forward any events published by DGM to the subscribers of the given event. The event is POST-ed by Altinn Events to the webhook you have registered in your subscription. If it fails to be received, Altinn Events will retry according to the [retry schedule](https://docs.altinn.studio/en/events/subscribe-to-events/#retry-schedule). Please refer to the [Altinn Events documentation](https://docs.altinn.studio/en/events/) for more details on this.
+
+You may also read more about [the DGM events here](v2-integration-events).
+
+### Fetch data
+
+Receiving an event gives you a chance to synchronize with DGM to get the most up-to-date data about a funeral. The event `no.dgm.v2.funeral.updated` includes a property for `submissionId`. 
+
+You can at any time fetch this petition against with `GET: /dgm/api/v2/petitions/:submissionId`. 
+
+As a mechanism to increase the integrity of DGM as a central data hub, it is expected that you confirm that you've fetched the data successfully. This helps us monitor that a funeral doesn't halt or fail to be received, potentially negatively impacting the bereaved family in a difficult time. To confirm they the data has been read, you are expected to call `POST: /dgm/api/v2/petitions/:submissionId/confirm`. The `dgm-actor-id` header identifies the customer you confirm read for, so it is essential that this is correct. For any system reading for both a crematorium and graveyard authority, it is expected that you call this endpoint twice, once for the crematorium and once for the graveyard authority.
+
+```mermaid
+sequenceDiagram
+    participant YS as Your system
+    participant DGM
+    YS->>DGM: GET /dgm/api/v2/petitions/:submissionID
+    DGM->>YS: 200 OK: petition 
+    YS->>DGM: POST /dgm/api/v2/petitions/:submissionId/confirm
+    DGM->>YS: 200 OK
+```
+
+## How petitions are handled inside DGM
+
+When DGM receives a petition, it enters our ingestion pipeline. In simple terms, it consists of these steps:
+
+1. Persist and respond with a `submissionId`
+2. Enrich
+3. Promote to bereaved for signing
+4. Persist signed petition
+
+```mermaid
+flowchart LR
+    Receive --> Enrich
+    Enrich --> Signing
+    Signing --> Completed
+```
+
+> Important: A petition has no effect on the funeral until it is signed by the bereaved.
+
+More info coming soon.
 
 
 <!-- 
