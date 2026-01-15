@@ -4,6 +4,27 @@
 
 > **IMPORTANT**: If you're on v1 and need to migrate to v2, please read the [migration guide](v2-integration-migration-guide). 
 
+## What is a DGM petition?
+
+V0916 is the official form for submitting a petition for burial or cremation in Norway. The title of the form is "Begjæring om gravlegging og/eller kremasjon". Directly translated, this means "Petition for burial and/or cremation". It is submitted and signed by the person who wants to claim responsibility for the funeral of the deceased, with everything that embodies.
+
+<!-- Inherent in the word "petition" is that it is an intention, and not a factual statement of what has already been done or will be done. -->
+
+<!-- A DGM petition is a digitally transformed version of the V0916 form, with some adjustments. -->
+
+<!-- The person who sends a petition intends to become the funeral responsible.  -->
+
+The core parts of a DGM petition are:
+- Responsibility Statement
+- Grave
+- Rites
+
+The **responsibility statement** contains data about funeral responsibility and how the funeral will be conducted. It dictates if the funeral should be a cremation or not, and how the coffin or the ashes should be handled. Read more about the responsibility statement [here](#responsibility-statement).
+
+A **grave** is optional, and contains an object with data about the grave to be used or created. A coffin or urn may be buried in an existing grave, or may require a new grave. Read more about the grave [here](#grave).
+
+Lastly, **rites** describes the rites that will be performed during the funeral. Each rite describes what will happen, when and where. Read more about the rites [here](#rites).
+
 An example of a petition is as follows:
 
 ```json
@@ -40,17 +61,34 @@ An example of a petition is as follows:
 }
 ```
 
-As you might've noticed, the `data` property on the petition contains 3 parts: `responsibilityStatement`, `grave` and `rites`. Here, `responsibilityStatement` is the same semantic thing as what was earlier passed to the `POST /dgm/api/v1/responsibility-statements` endpoint. The other parts, `grave` and `rites`, are replacements for the rest of the data that was previously passed in the `v-0916 PDF`.
+<!-- As you might've noticed, the `data` property on the petition contains 3 parts: `responsibilityStatement`, `grave` and `rites`. Here, `responsibilityStatement` is the same semantic thing as what was earlier passed to the `POST /dgm/api/v1/responsibility-statements` endpoint. The other parts, `grave` and `rites`, are replacements for the rest of the data that was previously passed in the `v-0916 PDF`.
 
-New for the v2 is that the petition endpoint will return a submission ID. That ID identifies the petition you submitted, and can be used in other endpoints. 
+New for the v2 is that the petition endpoint will return a submission ID. That ID identifies the petition you submitted, and can be used in other endpoints.  -->
 
-More info is coming soon.
+<!-- More info is coming soon. -->
 
-**Responsibility Statement**
+## Flow
+
+### Submitting data
+
+```mermaid
+graph TD
+    Petition[Funeral Petition] --> RS[Responsibility Statement]
+    Petition --> Grave[Grave Data]
+    Petition --> Rites[Rites Data]
+```
+
+### Receiving data
+
+
+<!-- 
+## How to build a petition
+
+### Responsibility Statement
 
 This is the same thing as you earlier posted to `POST /dgm/api/v1/responsibility-statements`. If there is no funeral responsible for the funeral yet, this part is required.
 
-**Grave**
+## Grave
 
 An example of a new grave.
 ```json
@@ -75,7 +113,7 @@ Then, if the grave responsible is someone different from the funeral responsible
 
 More details about grave can be [found here](v2-integration-grave).
 
-**Rites**
+### Rites
 
 With `rites`, there are some changes from the `v-0916 PDF`. While the PDF would allow one "rite" to be communicated, petition allows multiple rites. A rite consists of 3 things; where, when and what.
 
@@ -97,4 +135,4 @@ The above rite can be read as "a coffin burial in Vestby Kirke at 12:00 on 5th J
 
 - The where: `location.name`. This is an arbitrary text string. Until there exists some registry of all rite locations in Norway, this is a simple solution. It is an object as we see it may be extended with more specifying data in the future.
 - The when: `timestamp`. Indicates the time and date of the scheduled rite.
-- The what: `riteTypeCode`. These type codes are defined and owned by DGM and exposed via the `GET /dgm/api/v2-preview/definitions/rite-types`. Read more about [type definitions here](v2-integration-term-definitions).
+- The what: `riteTypeCode`. These type codes are defined and owned by DGM and exposed via the `GET /dgm/api/v2-preview/definitions/rite-types`. Read more about [type definitions here](v2-integration-term-definitions). -->

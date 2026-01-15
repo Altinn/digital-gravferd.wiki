@@ -4,18 +4,19 @@
 
 This page describes how to authenticate with the DGM API. For information about authorization, please refer to the [authorization](v2-integration-authorization) page.
 
-The DGM API is the hub that is used to read and write funeral data.
-
 A prerequisite for authenticating with DGM is that your organization is enrolled with Maskinporten. Please refer to the instructions written by Digdir [here](https://samarbeid.digdir.no/maskinporten/konsument/119).
 
 ## DGM API
-This section describes how to authenticate with the DGM API.
 
-The DGM API is protected by Maskinporten. Every request must include a valid JWT and the `dgm-actor-id` header. 
+The DGM API is protected by Maskinporten. Every request must include a valid JWT and the `dgm-actor-id` header. The JWT is issued by Maskinporten and contains the necessary claims for authentication and authorization. The `dgm-actor-id` header identifies the customer (crematorium, graveyard authority, or funeral home) that is making the request.
 
 Read the following sections for more information.
 
 ### JWT token
+
+A JSON Web Token (JWT) is a self-contained token that contains information about the client and the permissions it has. It is signed by a key that is trusted by the DGM API, ensuring that the token is valid and has not been tampered with. The token is included in the `Authorization` header as a Bearer token.
+
+This section explains the prerequisites and how to generate a JWT token from Maskinporten to use with the DGM API.
 
 #### Prerequisites
 
@@ -38,16 +39,19 @@ Digdir has a guide for how you use Maskinporten as an API consumer. Please read 
 
 The token must be included in the `Authorization` header as a Bearer token.
 
-| Header | Description |
+| Header | Value |
 | -- | -- |
 | Authorization | `Bearer <token>` |
 
 There exists client libraries for Maskinporten. For instance, Altinn has a .NET library available [here](https://github.com/Altinn/altinn-apiclient-maskinporten).
 
 In general terms, it works like this:
-1. You create a JWT token with the correct scope in your client. Sign it with your private key.
-2. You send the JWT token to Maskinporten to get an access token.
-3. You use the access token to authenticate with the DGM API.
+1. Create a client in Samarbeidsportalen (portal for Maskinporten)
+2. Configure the client with the correct scope
+3. Upload a public key from an asymmetric key-pair to Maskinporten
+4. Create a JWT token with the correct scope. Sign it with your private key from the key-pair.
+5. Send it to Maskinporten. Maskinporten uses the public key to verify the signature and issues an access token.
+6. You use the access token to authenticate with the DGM API.
 
 ### What is a DGM Actor ID?
 

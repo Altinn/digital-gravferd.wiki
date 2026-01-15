@@ -1,5 +1,20 @@
+# Authorization
 
 > **IMPORTANT**: This page is still under development. Changes may be done.
+
+This page describes how authorization works in the DGM API. For information about authentication, please refer to the [authentication](v2-integration-authentication) page.
+
+In DGM, actors are split into two categories: funeral homes and graveyard authority/crematorium. 
+
+## Funeral Homes
+
+More info coming soon
+
+
+## Graveyard Authority/Crematorium
+
+More info coming soon
+
 
 <!-- # Authorization
 
