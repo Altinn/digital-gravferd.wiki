@@ -1,6 +1,7 @@
 # DGM Wiki
 
 - [Home](Home)
+- [How to use this Wiki](How-to-use-this-Wiki)
 
 ## Version 2 (Preview version)
 
