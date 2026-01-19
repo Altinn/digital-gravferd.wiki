@@ -48,3 +48,30 @@ This issue is considered a question to the project team.
 This issue marks a point in the roadmap.
 
 ### User-story
+This issue is considered a user story. It describes a wish for functionality/change from the perspective of a user.
+
+### Maintenance
+This task is a reminder to do technical maintenance. This is for internal use
+
+_End of kind/ -labels_
+
+### Onboarding/
+All labels starting with 'Onboarding/' indicates that the issue is connected to onboarding
+
+### /Gravferdsbyrå
+This issue is connected to onboarding of a new funeral parlor in DGM.
+
+### /Gravplassmyndighet
+This issue is connected to onboarding of a new cemetery authority in DGM.
+
+### /Krematorium
+This issue is connected to onboarding of a new crematorium in DGM.
+
+### Oppfølging
+Issues that need to be looked at by the development team. Only for internal use. 
+
+### Trenger-vurdering
+The development teams need to evaluate the value and the priority of this task. Only for internal use
+
+### UX
+This is a UX issue
