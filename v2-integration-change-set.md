@@ -10,7 +10,7 @@ This document serves as an overview of the changes from version 1 to version 2. 
 
 ### Legacy endpoints are discontinued
 
-All endpoints prefixed with either `/dgm/api/funeral-home/` or `/dgm/api/graveyard-authority/` are removed. V1 already have established replacements for these, and most of those are continued directly in v2. Please refer to the table beneath to see how the legacy endpoints map to v1. This might be useful when migrating from v1 to v2. Endpoints from v1 that are discontinued or changed from v1 to v2 are highlighted in other sections under [Breaking Changes](#breaking-changes) and also briefly in [here](#overview-of-continuation-of-endpoints-from-v1-to-v2). 
+All endpoints prefixed with either `/dgm/api/funeral-home/` or `/dgm/api/graveyard-authority/` are removed. V1 already have established replacements for these, and most of those are continued directly or with minor changes in v2. Please refer to the table beneath to see how the legacy endpoints map to v1. This might be useful when migrating from v1 to v2. Endpoints from v1 that are discontinued or changed from v1 to v2 are highlighted in other sections under [Breaking Changes](#breaking-changes) and also briefly in [here](#overview-of-continuation-of-endpoints-from-v1-to-v2). 
 
 **Funeral Home**
 
@@ -60,45 +60,144 @@ The following endpoints for working with a responsibility statement is discontin
 - `GET: /dgm/api/v1/responsibility-statements/{id}/status`
 - The responsibility-statement endpoints that are a part of [the legacy endpoints](#legacy-endpoints-are-discontinued) are also discontinued in v2.
 
+### Funeral-petitions renamed to petitions
+ 
+The endpoint path segment `funeral-petitions` is renamed to `petitions` in v2.
+
+### Party endpoints renamed to stakeholders
+
+The endpoint path segment `party` is renamed to `stakeholders` in v2.
+
+**Endpoint mapping:**
+- `POST /v1/party` → `POST /v2/stakeholders`
+- `POST /v1/party/{partyId}/addresses` → `POST /v2/stakeholders/{id}/addresses`
+- `GET /v1/party/{partyId}/addresses` → `GET /v2/stakeholders/{id}/addresses`
+- `POST /v1/party/{partyId}/contact-details` → `POST /v2/stakeholders/{id}/contact-details`
+- `GET /v1/party/{partyId}/contact-details` → `GET /v2/stakeholders/{id}/contact-details`
+
+### Rename funeral-homes endpoint
+
+`dgm/api/v1/funeral-homes/{id}/contact-details` is moved to `dgm/api/v2/funeral-homes/{id}`. 
+
+### Documents endpoints replaced with domain-specific endpoints
+
+The generic `documents` endpoints have been replaced with domain-specific endpoints in v2 for improved API clarity and type safety.
+
+**v1 approach:**
+- `POST dgm/api/v1/documents` - Generic upload with enum indicating document type and associated entity(stakeholder)
+- `GET dgm/api/v1/documents` - Get all metadata for documents
+- `GET dgm/api/v1/documents/{id}` - Download document
+
+**v2 approach:**
+
+Domain-specific endpoints replace the generic documents API:
+
+**Ash scattering permits:**
+- `POST dgm/api/v2/stakeholders/{id}/ash-scattering-permits` - Upload ash scattering permit
+- `GET dgm/api/v2/stakeholders/{id}/ash-scattering-permits` - List permits for stakeholder. Returns file metadata.
+- `GET dgm/api/v2/stakeholders/{id}/ash-scattering-permits/{permitId}` - Get specific permit
+
+**Declaration:**
+- `POST dgm/api/v2/stakeholders/{id}/declaration` - Upload declaration
+- `GET dgm/api/v2/stakeholders/{id}/declaration` - Get declaration for stakeholder
+
 ### Petition flow behavior changes
 
-V2 introduces some changes to the behavior of the petition endpoints. 
+V2 introduces changes to the behavior of the petition endpoints.
 
-Previously, `POST: /dgm/api/v1/funeral-petitions` would not return anything. On receiving the `no.dgm.v1.funeral.updated` event, the `partyId` on the event would be used to fetch the state of the petition via `GET: /dgm/api/v1/funeral-petitions/{partyId}`.
+**v1 behavior:**
+- `POST /v1/funeral-petitions` - No return value
+- `GET /v1/funeral-petitions/{partyId}` - Fetch petition by partyId
+- `GET /v1/funeral-petitions/{partyId}/current` - Fetch current applied state
 
-We've changed the behavior of this to enhance auditability, transparency, and data integrity. 
+**v2 behavior:**
+- `POST /v2/petitions` - Returns `submissionId`
+- `GET /v2/petitions/{submissionId}` - Fetch petition by submissionId
+ 
+**Key changes:**
+- POST now returns a `submissionId` for tracking the specific submission
+- GET uses `submissionId` instead of `partyId` as the identifier
+- The `no.dgm.v2.funeral.updated` event contains the `submissionId`
+ 
+Please consult the [migration guide](v2-integration-migration-guide) or [petition flow documentation](v2-integration-pattern-petition) for details.
 
-The new behavior will return a `submissionId` from `POST: /dgm/api/v1/funeral-petitions`. When the signing process of the petition is completed, the `no.dgm.v2.funeral.updated` event will be emitted. This event will contain the `submissionId` for the signed petition. The `submissionId` can in turn be used to fetch the submission via `GET: /dgm/api/v1/funeral-petitions/{submissionId}`.
+### Current funeral state endpoint relocated
 
-This means that the URL structure for `GET: /dgm/api/v1/funeral-petitions/{partyId}` is repurposed to `GET: /dgm/api/v1/funeral-petitions/{submissionId}`. This is a breaking change, because we have seen some adoptation of `GET: /dgm/api/v1/funeral-petitions/{partyId}` in production. `GET: /dgm/api/v1/funeral-petitions/{partyId}` is moved to a new URL in v2. The docs will be updated with the URL when it is ready.
+The functionality previously at `GET /v1/funeral-petitions/{partyId}` has been moved and repurposed:
+ 
+- **Old:** `GET /v1/funeral-petitions/{partyId}` - returned the current petition applied to the funeral
+- **New:** `GET /v2/funerals/{funeralId}` - returns the state of the funeral
+ 
+This endpoint is no longer part of the petitions API and now lives under the funerals resource with enhanced functionality.
 
-This change enables us to build endpoints for read confirmation and statuses. Read more about the planned new endpoints that benefit from this change [here](#new-endpoints-for-funeral-petitions).
+### Changes to response from funeral lookup endpoint
 
-Please consult the [migration guide](v2-integration-migration-guide) to migrate from v1, or the [page on the funeral petition flow](v2-integration-pattern-petition) for more details on how it works.
+v2 removes `currentStatement` and `hasResponsible` from the response. In replacement, `funeralResponsibleId` is introduced. `partyId` is renamed to `stakeholderId`.
 
-### Removes `currentStatement` from funeral lookup response
+**v1 behavior:**
+```json
+[
+    {
+        "deceasedName": "SKJØR FARGE",
+        "deceasedSsn": "30874996692",
+        "funeralId": "06dd9f48-bd18-4479-a43f-414596717fb2",
+        "partyId": "06bfd3ce-2a81-4e7a-be75-d3a992ba0c89",
+        "currentStatement": null,
+        "hasResponsible": false
+    }
+]
+```
 
-Previously, the funeral lookup endpoint(`POST: /dgm/api/v1/funeral-lookup`) would return a property with information about the current responsibility statement on a funeral. 
+**v2 behavior:**
+```json
+[
+    {
+        "deceasedName": "SKJØR FARGE",
+        "deceasedSsn": "30874996692",
+        "funeralId": "06dd9f48-bd18-4479-a43f-414596717fb2",
+        "stakeholderId": "06bfd3ce-2a81-4e7a-be75-d3a992ba0c89",
+        "funeralResponsibleId": null
+    }
+]
+```
 
-This property has been removed in `POST: /dgm/api/v2/funeral-lookup`.
+The response can be used to determine if the stakeholder is funeral responsible or not, or if someone else is.
 
-We're considering reintroducing this functionality as a separate thing that is aligned with how v2 works. More info on this will come at a later time.
+### Removes `createIfNoEdm` from payload to stakeholder endpoint
 
-### Removes `createIfNoEdm` from payload to party endpoint
+**v1 behavior:** 
 
-More info coming soon
+In v1, you could include the `createIfNoEdm` property in the payload to `POST: /dgm/api/v1/party`. This would create a funeral if it did not already exist.
 
-### Removes `hasDeclaration` from payload to party endpoint
+**v2 behavior:** 
 
-More info coming soon
+This functionality has been relocated to a dedicated endpoint in order to make this action explicit. It is not intended to be used with every funeral as funerals will be precreated by DGM when DGM receives a Folkeregisteret event that a person is dead.
+
+You can now use this functionality via `POST: dgm/api/v2/funerals`.
+
+### Removes `hasDeclaration` from payload to stakeholder endpoint
+
+**v1 behavior:** 
+
+In v1, you could include the `hasDeclaration` property in the payload to `POST: /dgm/api/v1/party`.
+
+**v2 behavior:** 
+
+The `hasDeclaration` property is no longer part of the payload. In the future, this will internally be infered when uploading the declaration via the `POST: /dgm/api/v2/stakeholders/{stakeholderId}/declaration` endpoint.
 
 ### Returns `400 Bad Request` when adding already existing bereaved
 
-More info coming soon
+**v1 behavior:**
+
+Would just return OK as if the operation was executed.
+
+**v2 behavior:**
+
+Returns `400 Bad Request` when trying to add a stakeholder that already exists.
 
 ### Renames `deprecatedFrom` on rite and grave type responses
 
-More info coming soon
+`deprecatedFrom` in v1 acted as a `validTo` in v1, so in v2, we've renamed it to `validTo` to better reflect its purpose.
 
 ### Folkeregisteret relations has presedence over parties added manually
 
@@ -106,7 +205,13 @@ More info coming soon
 
 ### `responsibilityStatementId` removed from funeral updated event
 
-More info coming soon
+**v1 behavior:**
+
+The `responsibilityStatementId` was included in the funeral updated event.
+
+**v2 behavior:**
+
+The `submissionId` is added to v2 of the funeral updated event.
 
 ### Rite `timestamp` changes from datetime to datetimeoffset
 
@@ -128,52 +233,105 @@ These will now be continued as `dgm-actor-id`.
 
 In version 1, `dgm-actor-id` will be usable and will take precedence over the others.
 
-## New features
-
-### New endpoints for funeral-petitions
-
-More information coming soon
-
 ## Overview of continuation of endpoints from v1 to v2
 
 This section aims to provide an overview of what endpoints are continued or are changed from v1 to v2.
 
+### Police feed
+
 | V1 Endpoint | V2 Endpoint | Notes |
 | - | - | - |
-| `GET: /dgm/api/v1-preview/police-feed` | `GET: /dgm/api/v2-draft/police-feed` | Draft until approved by the police |
-| `GET: /dgm/api/v1/definitions/grave-types` | `GET: /dgm/api/v2/definitions/grave-types` | More info coming |
-| `GET: /dgm/api/v1/definitions/rite-types` | `GET: /dgm/api/v2/definitions/rite-types` | More info coming |
-| `POST: /dgm/api/v1/documents` | `POST: /dgm/api/v2/documents` | No changes |
-| `GET: /dgm/api/v1/documents` | `GET: /dgm/api/v2/documents` | No changes |
-| `GET: /dgm/api/v1/documents/{id}` | `GET: /dgm/api/v2/documents/{id}` | No changes |
-| `GET: /dgm/api/v1/funeral-homes` | `GET: /dgm/api/v2/funeral-homes` | No changes |
-| `GET: /dgm/api/v1/funeral-homes/{id}/contact-details` | `GET: /dgm/api/v2/funeral-homes/{id}/contact-details` | No changes |
-| `POST: /dgm/api/v1/funeral-lookup` | `POST: /dgm/api/v2/funeral-lookup` | More info coming |
-| `GET: /dgm/api/v1/funeral-petitions/{partyId}` |  | More info coming |
-| `POST: /dgm/api/v1/funeral-petitions` |  | More info coming |
-| `POST: /dgm/api/v1/party` | `POST: /dgm/api/v2/party` | More info coming |
-| `POST: /dgm/api/v1/party/{partyId}/addresses` | `POST: /dgm/api/v2/party/{partyId}/addresses` |  |
-| `GET: /dgm/api/v1/party/{partyId}/addresses` | `GET: /dgm/api/v2/party/{id}/addresses` |  |
-| `POST: /dgm/api/v1/party/{partyId}/addresses` | `POST: /dgm/api/v2/party/{id}/contact-details` |  |
-| `GET: /dgm/api/v1/party/{partyId}/addresses` | `GET: /dgm/api/v2/party/{id}/contact-details` |  |
-| `POST: /dgm/api/v1/responsibility-statements` | N/A | Discontinued |
-| `GET: /dgm/api/v1/responsibility-statements/{id}` | N/A | Discontinued |
-| `POST: /dgm/api/v1/responsibility-statements/{id}/attachment` | N/A | Discontinued |
-| `GET: /dgm/api/v1/responsibility-statements/{id}/attachment` | N/A | Discontinued |
-| `GET: /dgm/api/v1/responsibility-statements/{id}/status` | N/A | Discontinued |
-| `GET: /dgm/api/v1/test-utility/funerals` | `GET: /dgm/api/v2/test-utility/funerals` | No changes |
-| `GET: /dgm/api/v1/test-utility/{id}/trigger/funeral-updated` | `GET: /dgm/api/v2/test-utility/{id}/trigger/funeral-updated` | No changes |
+| `GET: /dgm/api/v1-preview/police-feed` | `GET: /dgm/api/v2-draft/police-feed` | Subject to change until approved by the police |
+
+### Definitions
+
+| V1 Endpoint | V2 Endpoint | Notes |
+| - | - | - |
+| `GET: /dgm/api/v1/definitions/grave-types` | `GET: /dgm/api/v2/definitions/grave-types` | [Rename property](#renames-deprecatedfrom-on-rite-and-grave-type-responses) |
+| `GET: /dgm/api/v1/definitions/rite-types` | `GET: /dgm/api/v2/definitions/rite-types` | [Rename property](#renames-deprecatedfrom-on-rite-and-grave-type-responses) |
+
+### Documents
+
+| V1 Endpoint | V2 Endpoint | Notes |
+| - | - | - |
+| `POST: /dgm/api/v1/documents` | N/A | Discontinued ([Replaced by domain-specific endpoints](#documents-endpoints-replaced-with-domain-specific-endpoints)) |
+| `GET: /dgm/api/v1/documents` | N/A | Discontinued ([Replaced by domain-specific endpoints](#documents-endpoints-replaced-with-domain-specific-endpoints)) |
+| `GET: /dgm/api/v1/documents/{id}` | N/A | Discontinued ([Replaced by domain-specific endpoints](#documents-endpoints-replaced-with-domain-specific-endpoints)) |
+
+### Funeral homes
+
+| V1 Endpoint | V2 Endpoint | Notes |
+| - | - | - |
+| `GET: /dgm/api/v1/funeral-homes` | `GET: /dgm/api/v2/funeral-homes` | Continued |
+| `GET: /dgm/api/v1/funeral-homes/{id}/contact-details` | `GET: /dgm/api/v2/funeral-homes/{id}` | [Rename endpoint](#rename-funeral-homes-endpoint) |
+
+### Funeral lookup
+
+| V1 Endpoint | V2 Endpoint | Notes |
+| - | - | - |
+| `POST: /dgm/api/v1/funeral-lookup` | `POST: /dgm/api/v2/funeral-lookup` | [Changes to response](#changes-to-response-from-funeral-lookup-endpoint) |
+
+### Funerals
+
+| V1 Endpoint | V2 Endpoint | Notes |
+| - | - | - |
+| `GET: /dgm/api/v1/funeral-petitions/{partyId}/current` | `GET: /dgm/api/v2/funerals/{funeralId}` | [Relocated and repurposed](#current-funeral-state-endpoint-relocated) |
+
+### Petitions (formerly funeral-petitions)
+
+| V1 Endpoint | V2 Endpoint | Notes |
+| - | - | - |
+| `POST: /dgm/api/v1/funeral-petitions` | `POST: /dgm/api/v2/petitions` | [Behavioral changes](#petition-flow-behavior-changes) |
+| `GET: /dgm/api/v1/funeral-petitions/{partyId}` | `GET: /dgm/api/v2/petitions/{submissionId}` | [Behavioral changes](#petition-flow-behavior-changes) |
+
+### Stakeholders (formerly party)
+
+| V1 Endpoint | V2 Endpoint | Notes |
+| - | - | - |
+| `POST: /dgm/api/v1/party` | `POST: /dgm/api/v2/stakeholders` | [Renamed](#party-endpoints-renamed-to-stakeholders) |
+| `POST: /dgm/api/v1/party/{partyId}/addresses` | `POST: /dgm/api/v2/stakeholders/{id}/addresses` | [Renamed](#party-endpoints-renamed-to-stakeholders) |
+| `GET: /dgm/api/v1/party/{partyId}/addresses` | `GET: /dgm/api/v2/stakeholders/{id}/addresses` | [Renamed](#party-endpoints-renamed-to-stakeholders) |
+| `POST: /dgm/api/v1/party/{partyId}/contact-details` | `POST: /dgm/api/v2/stakeholders/{id}/contact-details` | [Renamed](#party-endpoints-renamed-to-stakeholders) |
+| `GET: /dgm/api/v1/party/{partyId}/contact-details` | `GET: /dgm/api/v2/stakeholders/{id}/contact-details` | [Renamed](#party-endpoints-renamed-to-stakeholders) |
+
+### Responsibility statements
+
+| V1 Endpoint | V2 Endpoint | Notes |
+| - | - | - |
+| `POST: /dgm/api/v1/responsibility-statements` | N/A | [Discontinued](#responsibility-statement-endpoints-are-discontinued) |
+| `GET: /dgm/api/v1/responsibility-statements/{id}` | N/A | [Discontinued](#responsibility-statement-endpoints-are-discontinued) |
+| `POST: /dgm/api/v1/responsibility-statements/{id}/attachment` | N/A | [Discontinued](#responsibility-statement-endpoints-are-discontinued) |
+| `GET: /dgm/api/v1/responsibility-statements/{id}/attachment` | N/A | [Discontinued](#responsibility-statement-endpoints-are-discontinued) |
+| `GET: /dgm/api/v1/responsibility-statements/{id}/status` | N/A | [Discontinued](#responsibility-statement-endpoints-are-discontinued) |
+
+### Test utilities
+
+| V1 Endpoint | V2 Endpoint | Notes |
+| - | - | - |
+| `GET: /dgm/api/v1/test-utility/funerals` | `GET: /dgm/api/v2/test-utility/funerals` | Continued |
+| `GET: /dgm/api/v1/test-utility/{id}/trigger/funeral-updated` | `GET: /dgm/api/v2/test-utility/{id}/trigger/funeral-updated` | Continued |
 
 ## Deprecations
 
 All v1 endpoints will be deprecated as the stable release of v2 becomes available. We encourage all our integrators to migrate to v2 as soon as possible. More information about this will be announced via the [newsletter](general-newsletter).
+
+## New features
+
+### New endpoints for funeral-petitions
+
+- `POST: /dgm/api/v2/petitions/{submissionId}/confirm`: Used to confirm that a petition has been read. This is expected to be used when your system can confirm that the petition has been received.
+- `GET: /dgm/api/v2/petitions/{submissionId}/status`: Returns read status for recipients of the petition. 
+
+### New endpoints for funerals
+
+- `POST: /dgm/api/v2/funerals/{funeralId}`: Creates a funeral if it does not exist in DGM yet. Please refer to the [guide on funeral creation](v2-integration-guides-createfuneral) for important details on this.
+- `GET: /dgm/api/v2/funerals/{funeralId}`: Returns the current state that DGM holds on the funeral.
 
 ## General information
 
 ### v1 and v2 flows are mutually exclusive
 
 Version 1 and version 2 are a different set of tracks. The data we keep for v1 is not compatible with v2, and the other way around. Thus, when a funeral first receives data via v1 or v2 endpoints, the version will be locked to that version for the remaining period of that funeral. 
-
 
 This means that system providers for graveyard authorities and crematoriums must be able to handle both version 1 and version 2 while both versions exists. 
 
@@ -195,5 +353,8 @@ We expect this to apply to only a small number of funerals as we've seen a tende
 
 ### Versioning information
 
-More info coming soon.
-<!-- TODO: Include information about how the events are versioned, and about `no.dgm.v1.funeral.updated` being succeeded by `no.dgm.v2.funeral.updated`. -->
+Moving from version 1 to version 2, the funeral updated event is also lifted in version. 
+
+`no.dgm.v1.funeral.updated` is succeeded by `no.dgm.v2.funeral.updated`.
+
+Refer to [this section](#responsibilitystatementid-removed-from-funeral-updated-event) for information about the changes.
