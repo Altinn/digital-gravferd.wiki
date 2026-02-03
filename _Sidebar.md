@@ -11,23 +11,23 @@
 <!-- - [**✨ New: Funeral Petitions**](v2-integration-pattern-funeral-petitions) -->
 
 **Getting Started**
-<!-- - [Setup & Prerequisites](v2-integration-getting-started) -->
 - [Authentication](v2-integration-authentication)
 - [Authorization](v2-integration-authorization)
-- [Events](v2-integration-events)
+- [Integration Events](v2-integration-events)
 
-**Core Patterns**
-<!-- 
-- [Receiving data](v2-integration-pattern-receiving-data)
-- [Submitting data](v2-integration-pattern-submitting-data) -->
-- [Funeral petitions](v2-integration-pattern-petition)
-
-<!-- **Reference**
-- [API Reference](v2-integration-api-reference)
-- [Integration Events](v2-integration-pattern-events) -->
+**Guides**
+- [Overview](v2-integration-guides-overview)
+- [Creating funerals](v2-integration-guides-createfuneral)
+- [Adding stakeholders](v2-integration-guides-addstakeholder)
+- [Upload a declaration](v2-integration-guides-declaration)
+- [Upload an ash scattering permit](v2-integration-guides-ashscatteringpermit)
+- [Updating contact details/address for stakeholder](v2-integration-guides-contactdetails)
+- [Submit A Petition](v2-integration-guides-petition)
 
 **Other**
-- [**V2 Overview**](v2-integration-overview)
+- [API Reference](v2-integration-api-reference)
+- [Glossary](v2-integration-glossary)
+- [FAQ](v2-integration-faq)
 
 ---
 
