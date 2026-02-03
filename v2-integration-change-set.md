@@ -163,7 +163,7 @@ v2 removes `currentStatement` and `hasResponsible` from the response. In replace
 
 The response can be used to determine if the stakeholder is funeral responsible or not, or if someone else is.
 
-### Removes `createIfNoEdm` from payload to stakeholder endpoint
+### Removes createIfNoEdm from payload to stakeholder endpoint
 
 **v1 behavior:** 
 
@@ -175,7 +175,7 @@ This functionality has been relocated to a dedicated endpoint in order to make t
 
 You can now use this functionality via `POST: dgm/api/v2/funerals`.
 
-### Removes `hasDeclaration` from payload to stakeholder endpoint
+### Removes hasDeclaration from payload to stakeholder endpoint
 
 **v1 behavior:** 
 
@@ -185,7 +185,7 @@ In v1, you could include the `hasDeclaration` property in the payload to `POST: 
 
 The `hasDeclaration` property is no longer part of the payload. In the future, this will internally be infered when uploading the declaration via the `POST: /dgm/api/v2/stakeholders/{stakeholderId}/declaration` endpoint.
 
-### Returns `400 Bad Request` when adding already existing bereaved
+### Returns 400 Bad Request when adding already existing bereaved
 
 **v1 behavior:**
 
@@ -195,7 +195,7 @@ Would just return OK as if the operation was executed.
 
 Returns `400 Bad Request` when trying to add a stakeholder that already exists.
 
-### Renames `deprecatedFrom` on rite and grave type responses
+### Renames deprecatedFrom on rite and grave type responses
 
 `deprecatedFrom` in v1 acted as a `validTo` in v1, so in v2, we've renamed it to `validTo` to better reflect its purpose.
 
@@ -203,7 +203,7 @@ Returns `400 Bad Request` when trying to add a stakeholder that already exists.
 
 More info coming soon
 
-### `responsibilityStatementId` removed from funeral updated event
+### responsibilityStatementId removed from funeral updated event
 
 **v1 behavior:**
 
@@ -213,7 +213,15 @@ The `responsibilityStatementId` was included in the funeral updated event.
 
 The `submissionId` is added to v2 of the funeral updated event.
 
-### Rite `timestamp` changes from datetime to datetimeoffset
+### locationIds renamed on funeral updated event
+
+`locationIds` is now named `graveyardAuthorities`
+
+### partyId renamed on funeral updated event
+
+`partyId` is now named `stakeholderId`
+
+### Rite timestamp changes from datetime to datetimeoffset
 
 In v1, this was a DateTime. From v2, this is now a DateTimeOffset.
 
@@ -222,7 +230,7 @@ In v1, this was a DateTime. From v2, this is now a DateTimeOffset.
 V1: `"2026-01-09T14:30:00"`   
 V2: `"2026-01-09T14:30:00+02:00"`
 
-### `dgm-actor-id` replaces other identifier headers
+### dgm-actor-id replaces other identifier headers
 
 In version 2, you can no longer use the following headers:
 - `x-synchronization-id`
