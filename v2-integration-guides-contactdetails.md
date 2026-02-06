@@ -1,4 +1,4 @@
-# Updating contact details and address on a stakeholder
+# Stakeholder Contact details and address
 
 > **IMPORTANT**: This page is still under development. Changes may be done.
 

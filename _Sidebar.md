@@ -17,12 +17,12 @@
 
 **Guides**
 - [Overview](v2-integration-guides-overview)
-- [Creating funerals](v2-integration-guides-createfuneral)
-- [Adding stakeholders](v2-integration-guides-addstakeholder)
-- [Upload declaration](v2-integration-guides-declaration)
-- [Upload ash scattering permit](v2-integration-guides-ashscatteringpermit)
-- [Updating contact details/address for stakeholder](v2-integration-guides-contactdetails)
-- [Submit petition](v2-integration-guides-petition)
+- [Create funeral](v2-integration-guides-createfuneral)
+- [Add stakeholder](v2-integration-guides-addstakeholder)
+- [Declaration](v2-integration-guides-declaration)
+- [Ash Scattering Permit](v2-integration-guides-ashscatteringpermit)
+- [Stakeholder Contact Details/Address](v2-integration-guides-contactdetails)
+- [Submit Petition](v2-integration-guides-petition)
 
 **Other**
 - [API Reference](v2-integration-api-reference)
