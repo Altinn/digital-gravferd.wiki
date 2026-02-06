@@ -4,7 +4,7 @@
 
 This guide explains when and how to manually create a funeral in DGM before an electronic death certificate has been issued.
  
-## When To Use This Endpoint
+## When To Use
  
 As described in the [overview guide](v2-integration-guides-overview), the typical funeral process starts when:
 1. A person dies

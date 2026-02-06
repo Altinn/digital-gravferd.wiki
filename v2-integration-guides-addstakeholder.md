@@ -15,7 +15,7 @@ The operation was introduced mainly to facilitate the process of adding cohabiti
 
 To learn more about the rights to claim responsibility, please refer to [this page](https://prosjekt.statsforvalteren.no/nb/gravferd/ta-ansvar-for-gravferden/).
 
-## When To Use This Endpoint
+## When To Use
 
 Use this endpoint when you need to add a stakeholder to the funeral that is not already added to the funeral.
 
