@@ -19,7 +19,8 @@
 
 - **Stakeholder**: A bereaved person or next of kin associated with a funeral. A person is a different stakeholder for each funeral they are associated with. The `stakeholderId` uniquely identifies a person on a given funeral.
 - **Deceased**: The person who has died. Their information is sourced from Folkeregisteret.
-- **Funeral Home**: An organization that assists the bereaved with funeral arrangements. Identified in DGM by a special identifier assigned during registration (not the organization number).
+- **Funeral Home**: An organization that assists the bereaved with funeral arrangements. A funeral home in DGM can have one or more **listings** (see below).
+- **Listing (Funeral Home)**: An addressable unit within a funeral home — such as a department, office, or brand. Listings are what the bereaved see and choose from in the Altinn form. A small funeral home typically has one listing, while larger ones have one per department or office. The `funeralHomeId` and `dgm-actor-id` for funeral homes refer to a listing, not the organization itself. See [Authentication](v2-integration-authentication#funeral-home-listings) for more details.
 - **Graveyard Authority**: The municipal authority responsible for graveyards in their municipality. Identified in DGM by their municipality number (kommunenummer).
 - **Crematorium**: An organization that performs cremations. Identified in DGM by their organization number (9 digits).
 
@@ -44,14 +45,14 @@
 - **Event Feed**: An Altinn Events resource that systems subscribe to for receiving integration events. DGM has two feeds: `dgm-external-funeral-home-events` and `dgm-external-graveyard-authority-events`.
 - **Unconfirmed Funeral**: A funeral created manually before the electronic death certificate has been issued. Notifications and integration events are queued until Folkeregisteret confirms the death.
 - **Funeral Lookup**: An API operation (`POST /dgm/api/v2/funeral-lookup`) to find funerals a person is a stakeholder on, using their SSN. Returns the `stakeholderId` and `funeralId` needed for further operations.
-- **DGM Actor ID (`dgm-actor-id`)**: A required HTTP header identifying which customer (funeral home, graveyard authority, or crematorium) a request is made on behalf of. Used for authorization and auditing.
+- **DGM Actor ID (`dgm-actor-id`)**: A required HTTP header identifying which customer a request is made on behalf of. For graveyard authorities this is the municipality number, for crematoriums the organization number, and for funeral homes the listing ID. Used for authorization and auditing.
 
 ## Identifiers
 
 - **`stakeholderId`**: UUID identifying a specific person's relationship to a specific funeral. Obtained via funeral lookup.
 - **`funeralId`**: UUID identifying a funeral in DGM.
 - **`submissionId`**: UUID identifying a specific petition submission. Returned when posting a petition, and included in integration events.
-- **`funeralHomeId`**: The DGM identifier for a funeral home. Assigned during registration with DGM. Not the organization number.
+- **`funeralHomeId`**: The ID of a funeral home listing in DGM. Assigned during registration. Not the organization number. A single funeral home organization can have multiple listing IDs.
 - **`crematoriumId`**: The organization number (9 digits) of a crematorium.
 - **`graveyardId`**: A UUID (SOSI standard identifier) for a graveyard. Provided by KA.
 - **`graveTypeCode`**: A code identifying the type of grave (e.g., `COFFIN_ORDINARY`). Managed by DGM, available via the definitions endpoint.

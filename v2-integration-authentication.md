@@ -61,10 +61,21 @@ A DGM Actor ID is a unique identifier that is used to identify an actor (cremato
 | -- | -- |
 | `dgm-actor-id` | The DGM Actor ID of the actor you are acting on behalf of |
 
-Graveyard authorities are identified by the municipality number for the municipality they operate in. A crematorium is identified by their organization number. Lastly, funeral homes are identified by a special identifier they are assigned when they register with DGM.
+Graveyard authorities are identified by the municipality number for the municipality they operate in. A crematorium is identified by their organization number. Funeral homes are identified by a **listing ID** — see below.
 
 | Customer Type | Rule |
 | -- | -- |
 | Graveyard Authority | Municipality number. I.e. Oslo = 0301. See [Kartverket](https://www.kartverket.no/til-lands/fakta-om-norge/norske-fylke-og-kommunar). |
 | Crematorium | Organization number |
-| Funeral Home | Special identifier assigned when registering with DGM |
+| Funeral Home | Listing ID (see [Funeral home listings](#funeral-home-listings)) |
+
+#### Funeral home listings
+
+A funeral home organization in DGM can be represented as one or more **listings**. A listing is an addressable unit within the funeral home — it could represent a department, office, brand, or any other subdivision that the funeral home wants to be individually addressable. Listings are what the bereaved see and choose from when filling out the Altinn form.
+
+- A small funeral home with one office typically has **one listing**.
+- A larger funeral home with multiple offices or departments will typically have **one listing per department/office**, so that each can be addressed individually.
+
+The `dgm-actor-id` for a funeral home is the **listing ID**, not the organization number. This means that all operations — submitting petitions, confirming reads, filtering events — are done at the listing level. If your system manages multiple listings for a single funeral home organization, each listing acts independently in DGM.
+
+The listing ID is assigned when the funeral home registers with DGM. You can retrieve listings via `GET /dgm/api/v2/funeral-homes`.

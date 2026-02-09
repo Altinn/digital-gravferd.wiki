@@ -83,6 +83,6 @@ Example:
 The essential parts about this event is in the `data` payload:
 - `stakeholderId`: The ID of the stakeholder the update is associated with. Indicates which stakeholder is responsible for the funeral.
 - `funeralId`: The identity of the funeral that was updated. Useful to detect changes to a funeral you have already consumed previously.
-- `graveyardAuthorities`, `crematoriumId` and `funeralHomeId`: These fields identify which actors the update is relevant for. For each actor type, the ID should be filtered on so that you only consume events for funerals that are relevant for your customers.
+- `graveyardAuthorities`, `crematoriumId` and `funeralHomeId`: These fields identify which actors the update is relevant for. For each actor type, the ID should be filtered on so that you only consume events for funerals that are relevant for your customers. Note that `funeralHomeId` refers to a funeral home listing ID (see [Authentication](v2-integration-authentication#funeral-home-listings)).
 - `submissionId`: Identifies the submission that was applied to the funeral to trigger the event. The ID can be used to retrieve the petition and confirm that you have read it.
 

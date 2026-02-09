@@ -41,7 +41,7 @@ Before you can build and submit a petition, make sure the following prerequisite
 
 - **Authentication**: All requests require a valid Maskinporten JWT in the `Authorization` header and a `dgm-actor-id` header identifying the customer you act on behalf of. See [Authentication](v2-integration-authentication) for details.
 - **Stakeholder ID (`stakeholderId`)**: The petition must reference a stakeholder. Obtain this by looking up the funeral via `POST /dgm/api/v2/funeral-lookup` using the bereaved person's SSN. The response includes a `stakeholderId` which is used directly in the petition.
-- **Funeral Home ID (`funeralHomeId`)**: This is the identifier assigned to the funeral home when registering with DGM. It is not a standard organization number.
+- **Funeral Home ID (`funeralHomeId`)**: This is the listing ID for the funeral home in DGM. A funeral home can have multiple listings (e.g., one per office or department). It is not the organization number. See [Authentication](v2-integration-authentication#funeral-home-listings) for details.
 - **Location IDs (`placeOfDeathLocationId`, `burialLocationId`)**: These are Norwegian municipality numbers (kommunenummer). See [Kartverket](https://www.kartverket.no/til-lands/fakta-om-norge/norske-fylke-og-kommunar) for a full list.
 - **Graveyard ID (`graveyardId`)**: Provided by [Hovedorganisasjonen KA](https://gravplass.net/). KA owns the dataset of graveyards in Norway, identified by SOSI standard identifiers. Contact KA for access.
 - **Type codes**: Grave type codes and rite type codes are managed by DGM and can be fetched from:
