@@ -1,0 +1,849 @@
+# DGM API V2 — Complete Integration Reference for System Providers
+
+> Digital Gravferdsmelding (DGM) is a centralized Norwegian government system for exchanging funeral data between funeral homes, graveyard authorities, crematoriums, and the bereaved. The V2 API uses a unified `petition` containing responsibility statement, grave, and rites as structured JSON — replacing the V1 pattern of responsibility statement + v-0916 PDF attachment. This document contains everything an LLM agent needs to implement a working DGM V2 integration.
+
+Important notes:
+- All requests require a Maskinporten JWT in `Authorization: Bearer <token>` and a `dgm-actor-id` header.
+- Base URL pattern: `https://{host}/dgm/api/v2/{resource}`. Test: `sfvt.apps.tt02.altinn.no`. Production: `sfvt.apps.altinn.no`.
+- V2 is currently available as draft. Some URL segments use `v2-draft`.
+- V1 and V2 are mutually exclusive per funeral — once data enters via one version, that funeral is locked.
+- OpenAPI spec: `https://sfvt.apps.tt02.altinn.no/dgm/openapi/v2.json`
+- Swagger UI: `https://sfvt.apps.tt02.altinn.no/dgm/openapi/scalar-ui/`
+- Contact: dgm@statsforvalteren.no
+
+---
+
+## Authentication
+
+The DGM API is protected by Maskinporten (Norwegian national machine-to-machine auth service by Digdir).
+
+### Maskinporten JWT
+
+1. Enroll your organization with Maskinporten: https://samarbeid.digdir.no/maskinporten/konsument/119
+2. Create a client in Samarbeidsportalen with the correct scope
+3. Upload a public key from an asymmetric key-pair
+4. Create a JWT assertion signed with your private key
+5. Exchange it with Maskinporten for an access token
+6. Send the access token as `Authorization: Bearer <token>`
+
+Guide: https://docs.digdir.no/docs/Maskinporten/maskinporten_guide_apikonsument
+
+### Scopes
+
+| Scope | Audience |
+|-------|----------|
+| `dgm:funeralhome` | Funeral homes |
+| `dgm:graveyardauthority` | Graveyard authorities and crematoriums |
+
+Request scope access by emailing dgm@statsforvalteren.no.
+
+### dgm-actor-id Header
+
+Every request must include the `dgm-actor-id` header identifying the actor you operate on behalf of.
+
+| Actor Type | dgm-actor-id Value | Example |
+|------------|-------------------|---------|
+| Graveyard Authority | Municipality number (kommunenummer, 4 digits) | `0301` (Oslo) |
+| Crematorium | Organization number (9 digits) | `123456789` |
+| Funeral Home | Listing ID (assigned at DGM registration) | `8A7A3678-2CFD-4CA0-84ED-DA7770764B77` |
+
+**Funeral home listings**: A funeral home organization can have multiple listings (departments/offices/brands). The `dgm-actor-id` is the listing ID, not the organization number. Retrieve listings via `GET /dgm/api/v2/funeral-homes`.
+
+Municipality numbers: https://www.kartverket.no/til-lands/fakta-om-norge/norske-fylke-og-kommunar
+
+---
+
+## Authorization
+
+Actors only have access to funerals they are part of. The `dgm-actor-id` determines authorization.
+
+**Funeral Homes** can access a funeral when:
+- No one has taken responsibility yet (funeral is open), OR
+- The funeral home has been chosen by the stakeholder (`funeralHomeId` matches `dgm-actor-id`)
+
+**Graveyard Authorities** can access a funeral when:
+- For coffin burials: the burial municipality matches their municipality number
+- For cremations with urn burial: the urn burial municipality matches
+- When no burial municipality is specified: the deceased's municipality of residence matches
+
+**Crematoriums** can access a funeral when:
+- Cremation is chosen and their organization number is specified as `crematoriumId`
+
+---
+
+## Core Flow Overview
+
+### 1. Funeral is created
+A person dies → doctor issues electronic death certificate → Folkeregisteret is updated → DGM is notified → DGM creates a `funeral` with deceased info and relatives from Folkeregisteret. The funeral is idle until someone acts on it.
+
+If the death certificate is delayed, a funeral can be created manually via `POST /dgm/api/v2/funerals` (unconfirmed state — no events/notifications until Folkeregisteret confirms death).
+
+### 2. Stakeholder engages a funeral home
+A bereaved person (stakeholder) contacts a funeral home. The funeral home looks up the funeral using the stakeholder's SSN via `POST /dgm/api/v2/funeral-lookup`, which returns a `stakeholderId` — the key identifier for all subsequent operations.
+
+### 3. Petition is submitted
+The funeral home prepares a `petition` containing:
+- **Responsibility statement** — who is responsible, which funeral home, cremation or coffin burial
+- **Grave** — which graveyard, new or existing grave
+- **Rites** — what ceremonies, when, and where
+
+Submit via `POST /dgm/api/v2/petitions`. DGM returns a `submissionId`.
+
+### 4. Stakeholder signs
+The stakeholder receives an SMS and signs the petition in their Altinn inbox. The petition has no effect until signed.
+
+### 5. Event is emitted
+After signing, DGM publishes a `no.dgm.v2.funeral.updated` event via Altinn Events containing the `submissionId` and actor identifiers.
+
+### 6. Systems fetch, confirm, and react
+Subscribing systems receive the event, fetch the petition using `submissionId`, and confirm receipt via `POST /dgm/api/v2/petitions/{submissionId}/confirm`. Read confirmation is essential for DGM's integrity model.
+
+If changes are needed, any party can submit an updated petition, triggering a new signing cycle.
+
+---
+
+## Endpoints
+
+All endpoints require `Authorization: Bearer <token>` and `dgm-actor-id` headers unless noted otherwise.
+
+### Funeral Lookup
+
+**POST /dgm/api/v2/funeral-lookup**
+
+Look up funerals where a person is a stakeholder. This is the entry point for finding the `stakeholderId` needed for petitions.
+
+Request:
+```json
+{
+    "ssn": "21833148955"
+}
+```
+- `ssn` (string, required): Norwegian national identity number (fødselsnummer), 11 digits.
+
+Response `200 OK`:
+```json
+[
+    {
+        "deceasedName": "SKJØR FARGE",
+        "deceasedSsn": "30874996692",
+        "funeralId": "06dd9f48-bd18-4479-a43f-414596717fb2",
+        "stakeholderId": "06bfd3ce-2a81-4e7a-be75-d3a992ba0c89",
+        "funeralResponsibleId": null
+    }
+]
+```
+- `funeralResponsibleId`: `null` if no one has claimed responsibility; otherwise the `stakeholderId` of the funeral responsible.
+
+---
+
+### Funerals
+
+**POST /dgm/api/v2/funerals** — Create a funeral
+
+Use only when the deceased is not yet confirmed in Folkeregisteret and the funeral process needs to start immediately. The funeral will be in an **unconfirmed state** — no integration events or SMS notifications are sent until Folkeregisteret confirms the death.
+
+Request:
+```json
+{
+    "deceasedSsn": "30874996692"
+}
+```
+
+Response: `200 OK` on success, `400 Bad Request` if invalid.
+
+**GET /dgm/api/v2/funerals/{funeralId}** — Get funeral state
+
+Returns the current DGM understanding of the funeral. Does NOT include petition details (responsibility statement, grave, rites) — use `GET /dgm/api/v2/petitions/{submissionId}` for that.
+
+Response `200 OK`:
+```json
+{
+    "id": "06dd9f48-bd18-4479-a43f-414596717fb2",
+    "deceased": {
+        "name": "SKJØR FARGE",
+        "address": {
+            "municipality": "0301"
+        }
+    },
+    "stakeholders": [
+        {
+            "id": "06bfd3ce-2a81-4e7a-be75-d3a992ba0c89",
+            "ssn": "21833148955",
+            "phone": "12345678",
+            "email": "test@example.com"
+        }
+    ],
+    "gfa": {
+        "id": "06bfd3ce-2a81-4e7a-be75-d3a992ba0c89",
+        "ssn": "21833148955",
+        "phone": "12345678",
+        "email": "test@example.com"
+    }
+}
+```
+- `gfa`: The funeral responsible (gravferdsansvarlig). `null` if no one has claimed responsibility.
+
+---
+
+### Petitions
+
+**POST /dgm/api/v2/petitions** — Submit a petition
+
+The core endpoint. Submits a petition on behalf of a stakeholder. Returns a `submissionId` for tracking.
+
+Request:
+```json
+{
+    "stakeholderId": "6EB51D2F-D2B8-4C72-B6BD-FCB0CA56E609",
+    "data": {
+        "responsibilityStatement": {
+            "funeralHomeId": "8A7A3678-2CFD-4CA0-84ED-DA7770764B77",
+            "placeOfDeathLocationId": "3019",
+            "hasNotifiedNextOfKin": true,
+            "allowFuneralHomeToContactNextOfKin": true,
+            "cremation": null,
+            "coffinBurial": {
+                "burialLocationId": "3019"
+            }
+        },
+        "grave": {
+            "deceasedGraveResponsibleMunicipalityIds": [],
+            "newGrave": {
+                "graveyardId": "cd58cdc2-2601-439d-b45f-8444db886bdd",
+                "graveTypeCode": "COFFIN_ORDINARY",
+                "graveResponsibleSsn": "21833148955",
+                "graveTypeAttributes": null
+            },
+            "existingGrave": null
+        },
+        "rites": [
+            {
+                "riteTypeCode": "COFFIN_BURIAL",
+                "location": {
+                    "name": "Vestby Kirke"
+                },
+                "timestamp": "2026-01-05T12:00:00+01:00"
+            }
+        ]
+    }
+}
+```
+
+Response `200 OK`: Raw GUID string (the `submissionId`):
+```
+"b13b9cbd-5abe-4ff5-bd2c-227d12f924f2"
+```
+
+Error responses: `400 Bad Request` with validation errors, `404 Not Found` if stakeholder not found.
+
+#### Petition data structure
+
+The `data` object has three parts, each individually optional due to the merge strategy (see below). At least one must be provided.
+
+##### responsibilityStatement
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `funeralHomeId` | string or null | No | Listing ID of the funeral home in DGM |
+| `placeOfDeathLocationId` | string or null | No | Municipality number (4 digits) where death occurred |
+| `hasNotifiedNextOfKin` | boolean | Yes (when RS provided) | Whether next of kin have been notified. If true, DGM notifies others immediately; if false, after 24 hours |
+| `allowFuneralHomeToContactNextOfKin` | boolean or null | Conditional | Must be provided when `funeralHomeId` is set; must be null when `funeralHomeId` is not set |
+| `cremation` | object or null | Conditional | Cremation details. Mutually exclusive with `coffinBurial` — exactly one must be non-null |
+| `coffinBurial` | object or null | Conditional | Coffin burial details. Mutually exclusive with `cremation` |
+
+##### cremation
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `ashHandling` | string | Yes | One of: `UrnBurial`, `ShipAbroad`, `SpreadAshes`, `DecideLater` |
+| `urnBurialLocationId` | string or null | When ashHandling=UrnBurial | Municipality number for urn burial. Must be null otherwise |
+| `hasAshSpreadingPermit` | boolean or null | When ashHandling=SpreadAshes | Must be null when ashHandling is not SpreadAshes |
+| `crematoriumId` | string or null | No | Organization number (9 digits) of the crematorium |
+| `urnProvider` | string or null | No | One of: `Other`, `Crematorium` |
+
+##### coffinBurial
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `burialLocationId` | string or null | Conditional | Municipality number. Mutually exclusive with `shipCoffinAbroad` |
+| `shipCoffinAbroad` | boolean or null | Conditional | Must be true if `burialLocationId` is null |
+
+##### grave
+
+Optional. Only allowed when a burial location is specified (in the responsibility statement or existing funeral state).
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `deceasedGraveResponsibleMunicipalityIds` | string[] | Municipality IDs (4 digits each) where the deceased had grave responsibilities |
+| `newGrave` | object or null | Mutually exclusive with `existingGrave` |
+| `existingGrave` | object or null | Mutually exclusive with `newGrave` |
+
+**newGrave:**
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `graveyardId` | string (uuid) | Yes | SOSI standard graveyard identifier from KA |
+| `graveTypeCode` | string | Yes | Code from `GET /dgm/api/v2/definitions/grave-types` |
+| `graveResponsibleSsn` | string or null | No | SSN (11 digits) of person responsible for the new grave. Must not be the deceased's SSN |
+| `graveTypeAttributes` | object or null | No | Key-value pairs for grave type attributes. Expected attributes defined in grave type definitions |
+
+**existingGrave:**
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `graveyardId` | string (uuid) | Yes | SOSI standard graveyard identifier |
+| `graveReference` | string | Yes | Reference to the existing grave (max 256 chars) |
+| `graveResponsibleSsn` | string | Yes | SSN (11 digits) of the existing grave responsible |
+| `lastBuriedPersonName` | string | Yes | Name of last person buried (max 256 chars) |
+| `lastBurialYear` | string | Yes | 4-digit year |
+| `graveResponsibleEmail` | string or null | No | Email of grave responsible |
+| `graveResponsiblePhone` | string or null | No | Phone of grave responsible (max 16 chars) |
+
+##### rites
+
+Array of rite objects. Each rite describes what, when, and where.
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `riteTypeCode` | string | Yes | Code from `GET /dgm/api/v2/definitions/rite-types` |
+| `timestamp` | string (DateTimeOffset) | Yes | ISO 8601 with timezone offset, e.g. `2026-01-05T12:00:00+01:00` |
+| `location.name` | string | Yes | Free-text location name |
+
+#### Update semantics (merge strategy)
+
+When submitting a petition for a funeral that already has an applied petition, DGM merges omitted parts from the last applied petition. You only need to include changed parts. However, it is recommended to send the full petition every time to avoid unexpected behavior.
+
+Every submission triggers a new signing flow — the stakeholder receives an SMS. Avoid unnecessary re-posts.
+
+---
+
+**GET /dgm/api/v2/petitions/{submissionId}** — Get petition by submission ID
+
+Response `200 OK`:
+```json
+{
+    "stakeholderId": "6EB51D2F-D2B8-4C72-B6BD-FCB0CA56E609",
+    "data": {
+        "responsibilityStatement": { ... },
+        "grave": { ... },
+        "rites": [ ... ]
+    },
+    "signedAt": "2026-01-09T14:30:00+02:00"
+}
+```
+- `signedAt`: null if not yet signed.
+- `data`: Same structure as the petition POST body's `data` field.
+
+---
+
+**POST /dgm/api/v2/petitions/{submissionId}/confirm** — Confirm read
+
+Confirms that your system has received and processed the submission. The `dgm-actor-id` header identifies which actor confirms. If you serve multiple actors (e.g. both a graveyard authority and crematorium), confirm separately for each.
+
+Response `200 OK`:
+```json
+{
+    "funeralId": "06dd9f48-bd18-4479-a43f-414596717fb2",
+    "submissionId": "b13b9cbd-5abe-4ff5-bd2c-227d12f924f2",
+    "recipients": [
+        {
+            "recipientId": "0301",
+            "hasConfirmedRead": true
+        },
+        {
+            "recipientId": "8A7A3678-2CFD-4CA0-84ED-DA7770764B77",
+            "hasConfirmedRead": false
+        }
+    ]
+}
+```
+
+---
+
+**GET /dgm/api/v2/petitions/{submissionId}/status** — Get petition status
+
+Returns read confirmation status for all recipients. Same response shape as the confirm endpoint.
+
+---
+
+### Stakeholders
+
+**POST /dgm/api/v2/stakeholders** — Add stakeholder to a funeral
+
+Adds a person not already on the funeral (e.g. cohabitant). DGM fetches their data from Folkeregisteret.
+
+Request:
+```json
+{
+    "deceasedSsn": "30874996692",
+    "ssn": "21833148955",
+    "relationToDeceasedPerson": "Cohabitant"
+}
+```
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `deceasedSsn` | string | Yes | SSN of the deceased (11 digits) |
+| `ssn` | string | Yes | SSN of the stakeholder to add (11 digits). Must not equal `deceasedSsn` |
+| `relationToDeceasedPerson` | string | Yes | One of: `Other`, `SpouseOrPartner`, `Child`, `Cohabitant`, `Parent` |
+
+Response `200 OK`: Raw GUID string (the new `stakeholderId`):
+```
+"06bfd3ce-2a81-4e7a-be75-d3a992ba0c89"
+```
+
+Returns `400 Bad Request` if the stakeholder already exists on the funeral.
+
+---
+
+**POST /dgm/api/v2/stakeholders/{stakeholderId}/addresses** — Update additional address
+
+Adds or updates the additional address on a stakeholder. Does not affect the Folkeregisteret address.
+
+Request:
+```json
+{
+    "streetName": "Storgata",
+    "streetNumber": "1",
+    "postalCode": "0164",
+    "city": "Oslo",
+    "municipality": "0301"
+}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `streetName` | string or null | Max 500 chars |
+| `streetNumber` | string or null | Max 50 chars |
+| `postalCode` | string or null | 4 digits |
+| `city` | string or null | Max 200 chars |
+| `municipality` | string or null | 4 digits |
+
+Response `200 OK`: Returns an envelope:
+```json
+{
+    "data": { "streetName": "Storgata", "streetNumber": "1", "postalCode": "0164", "city": "Oslo", "municipality": "0301" },
+    "source": "Other"
+}
+```
+
+---
+
+**GET /dgm/api/v2/stakeholders/{stakeholderId}/addresses** — Get addresses
+
+Response `200 OK`: Array of address envelopes with sources `Folkeregisteret` and/or `Other`:
+```json
+[
+    {
+        "data": { "streetName": "Innsidevegen", "streetNumber": "725", "postalCode": "6475", "city": "MIDSUND", "municipality": "MIDSUND" },
+        "source": "Folkeregisteret"
+    },
+    {
+        "data": { "streetName": "Storgata", "streetNumber": "1", "postalCode": "0164", "city": "Oslo", "municipality": null },
+        "source": "Other"
+    }
+]
+```
+
+---
+
+**POST /dgm/api/v2/stakeholders/{stakeholderId}/contact-details** — Update additional contact details
+
+Request:
+```json
+{
+    "email": "test@example.com",
+    "phone": "12345678"
+}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `email` | string or null | Must be valid email |
+| `phone` | string or null | Max 30 chars |
+
+Response `200 OK`: Envelope with source `Other`.
+
+---
+
+**GET /dgm/api/v2/stakeholders/{stakeholderId}/contact-details** — Get contact details
+
+Response `200 OK`: Array of contact detail envelopes with sources `Krr` and/or `Other`:
+```json
+[
+    {
+        "data": { "phone": "12345678", "email": "test@example.com" },
+        "source": "Krr"
+    },
+    {
+        "data": { "phone": "87654321", "email": "other@example.com" },
+        "source": "Other"
+    }
+]
+```
+
+---
+
+**POST /dgm/api/v2/stakeholders/{stakeholderId}/ash-scattering-permits** — Upload ash scattering permit
+
+Multipart form upload. Multiple permits can exist per stakeholder (from different Statsforvalters).
+
+Form fields:
+- `file` (required): The permit file. Max 30 MB. Allowed types depend on server configuration (typically PDF, common image formats).
+
+Response `201 Created`:
+```json
+{
+    "id": "a1b2c3d4-...",
+    "contentType": "application/pdf",
+    "size": "123456",
+    "status": "Pending"
+}
+```
+
+`status` values: `Pending` (virus scan in progress), `Success` (safe to download), `Failed` (infected, not downloadable).
+
+---
+
+**GET /dgm/api/v2/stakeholders/{stakeholderId}/ash-scattering-permits** — List permits
+
+Response `200 OK`: Array of file metadata objects.
+
+---
+
+**GET /dgm/api/v2/stakeholders/{stakeholderId}/ash-scattering-permits/{permitId}** — Download permit
+
+Response `200 OK`: File stream with appropriate content type. Returns `404` if not found.
+
+---
+
+**POST /dgm/api/v2/stakeholders/{stakeholderId}/declaration** — Upload declaration
+
+Multipart form upload. Only one declaration per stakeholder.
+
+Form fields:
+- `file` (required): The declaration file. Max 30 MB.
+
+Response `201 Created`: File metadata (same shape as ash scattering permit).
+
+---
+
+**GET /dgm/api/v2/stakeholders/{stakeholderId}/declaration** — Download declaration
+
+Response `200 OK`: File stream. Returns `404` if not found.
+
+---
+
+### Funeral Homes
+
+**GET /dgm/api/v2/funeral-homes** — List all funeral home listings
+
+Response `200 OK`:
+```json
+[
+    {
+        "id": "8A7A3678-2CFD-4CA0-84ED-DA7770764B77",
+        "name": "Eksempel Begravelsesbyrå Avdeling Oslo",
+        "organizationNumber": "123456789",
+        "phone": "22334455"
+    }
+]
+```
+
+---
+
+**GET /dgm/api/v2/funeral-homes/{id}** — Get a specific funeral home listing
+
+Response `200 OK`: Same shape as list item. Returns `404` if not found.
+
+---
+
+### Definitions
+
+**GET /dgm/api/v2/definitions/grave-types** — Get grave type definitions
+
+Response `200 OK`:
+```json
+[
+    {
+        "name": "Kistegrav ordinær",
+        "code": "COFFIN_ORDINARY",
+        "validTo": null,
+        "expectedAttributes": [
+            {
+                "key": "some_attribute",
+                "name": "Some Attribute",
+                "expectedType": "string",
+                "isRequired": true
+            }
+        ]
+    }
+]
+```
+- `validTo`: If set, the type is no longer valid after this date.
+- `expectedAttributes`: Attributes to provide as `graveTypeAttributes` in the petition's `newGrave`.
+
+---
+
+**GET /dgm/api/v2/definitions/rite-types** — Get rite type definitions
+
+Response `200 OK`:
+```json
+[
+    {
+        "name": "Kistebegravelse",
+        "code": "COFFIN_BURIAL",
+        "validTo": null
+    }
+]
+```
+
+---
+
+## Validation Rules
+
+These are the business rules enforced by DGM when submitting a petition. Violations return `400 Bad Request` with a validation problem details response.
+
+### Petition-level rules
+- `stakeholderId` must not be empty.
+- At least one of `responsibilityStatement`, `grave`, or `rites` must be provided.
+
+### Responsibility statement rules
+- Exactly one of `cremation` or `coffinBurial` must be non-null.
+- `placeOfDeathLocationId`, when provided, must be exactly 4 characters and reference a valid location in DGM.
+- `allowFuneralHomeToContactNextOfKin` must be provided when `funeralHomeId` is set; must be null when not set.
+- `funeralHomeId`, when provided, must reference an existing funeral home listing in DGM.
+- When the requesting actor is a funeral home, `funeralHomeId` must match the `dgm-actor-id` header.
+
+### Cremation rules
+- `ashHandling` is required (one of: `UrnBurial`, `ShipAbroad`, `SpreadAshes`, `DecideLater`).
+- `urnBurialLocationId` is required when `ashHandling` is `UrnBurial`; must be null otherwise. Must reference a valid location.
+- `hasAshSpreadingPermit` is required when `ashHandling` is `SpreadAshes`; must be null otherwise.
+- `crematoriumId`, when provided, must be exactly 9 digits and reference an existing crematorium.
+
+### Coffin burial rules
+- Either `burialLocationId` or `shipCoffinAbroad=true` must be provided — they are mutually exclusive.
+- `burialLocationId`, when provided, must reference a valid location.
+
+### Grave rules
+- Grave can only be provided when a burial location is specified (in the responsibility statement or existing funeral state).
+- Exactly one of `newGrave` or `existingGrave` must be provided.
+- `graveyardId` must reference an existing graveyard (KA dataset).
+- For `newGrave`: `graveTypeCode` must be valid, `graveResponsibleSsn` must not be the deceased's SSN.
+- For `existingGrave`: `graveResponsibleSsn` must be 11 digits, `graveReference` max 256 chars, `lastBurialYear` must be 4 digits.
+- `deceasedGraveResponsibleMunicipalityIds` entries must be 4-digit numeric strings.
+
+### Rites rules
+- Each rite must have a non-empty `riteTypeCode` and `location.name`.
+- All `riteTypeCode` values must reference valid rite types in DGM.
+
+### Stakeholder rules (add stakeholder)
+- `deceasedSsn` and `ssn` must be non-empty, 11 digits.
+- `ssn` must not equal `deceasedSsn`.
+- `relationToDeceasedPerson` must not be null.
+
+### Address rules
+- `municipality`: 4 digits
+- `postalCode`: 4 digits
+- `city`: max 200 chars
+- `streetName`: max 500 chars
+- `streetNumber`: max 50 chars
+
+### Contact details rules
+- `email`: must be a valid email address
+- `phone`: max 30 chars
+
+---
+
+## Enum Values
+
+All enums are serialized as strings in JSON.
+
+### HandlingOfAshes
+Used in `cremation.ashHandling`:
+- `UrnBurial` — ashes buried in an urn
+- `ShipAbroad` — ashes shipped abroad
+- `SpreadAshes` — ashes scattered (requires permit)
+- `DecideLater` — decision deferred
+
+### UrnProvider
+Used in `cremation.urnProvider`:
+- `Other` — urn provided by someone other than crematorium
+- `Crematorium` — urn provided by the crematorium
+
+### PersonRelation
+Used in `relationToDeceasedPerson` when adding a stakeholder:
+- `Other`
+- `SpouseOrPartner`
+- `Child`
+- `Cohabitant` (samboer — not available in Folkeregisteret, must be added manually)
+- `Parent`
+
+### FileUploadStatus
+Returned in file metadata for declarations and ash scattering permits:
+- `Pending` — virus scan in progress
+- `Success` — file is safe and downloadable
+- `Failed` — file is infected, not available for download
+
+### ContactDetailsSource
+Returned in contact details envelope:
+- `Krr` — from Kontakt- og reservasjonsregisteret
+- `Other` — manually added via API
+
+### AddressSource
+Returned in address envelope:
+- `Folkeregisteret` — from the National Population Register
+- `Other` — manually added via API
+
+---
+
+## Integration Events
+
+DGM publishes events via Altinn Events. Systems subscribe to receive them at a webhook.
+
+### Event resources
+
+| Resource | Audience |
+|----------|----------|
+| `dgm-external-funeral-home-events` | Funeral homes |
+| `dgm-external-graveyard-authority-events` | Graveyard authorities and crematoriums |
+
+Request subscription access by emailing dgm@statsforvalteren.no.
+
+Altinn Events docs: https://docs.altinn.studio/nb/events/
+
+### Event format
+
+Events follow the CloudEvents specification:
+
+```json
+{
+    "specversion": "1.0",
+    "id": "a8359878-940a-4860-a880-3ae82d9ab902",
+    "time": "2026-02-02T09:00:00Z",
+    "type": "no.dgm.v2.funeral.updated",
+    "source": "urn:dgm:funeral:1002f94b-895d-4e79-84a3-6f2c1b759b6b",
+    "subject": "b13b9cbd-5abe-4ff5-bd2c-227d12f924f2",
+    "resource": "urn:altinn:resource:dgm-external-funeral-home-events",
+    "datacontenttype": "application/json",
+    "data": {
+        "stakeholderId": "2b36fdf8-0d5d-4921-848c-7ade0a542899",
+        "funeralId": "1002f94b-895d-4e79-84a3-6f2c1b759b6b",
+        "graveyardAuthorities": ["0301"],
+        "crematoriumId": null,
+        "funeralHomeId": "1234567891",
+        "submissionId": "b13b9cbd-5abe-4ff5-bd2c-227d12f924f2"
+    }
+}
+```
+
+### How to filter events
+
+- **Funeral homes**: Match `data.funeralHomeId` against your listing ID
+- **Graveyard authorities**: Check if your municipality number is in `data.graveyardAuthorities`
+- **Crematoriums**: Match `data.crematoriumId` against your organization number
+
+### Recommended event handling flow
+
+1. Receive `no.dgm.v2.funeral.updated` event at your webhook
+2. Check if `funeralHomeId` / `graveyardAuthorities` / `crematoriumId` matches any of your customers
+3. If relevant: `GET /dgm/api/v2/petitions/{submissionId}` to fetch the petition data
+4. Process the data in your system
+5. `POST /dgm/api/v2/petitions/{submissionId}/confirm` with the correct `dgm-actor-id` to confirm receipt
+6. Optionally: `GET /dgm/api/v2/funerals/{funeralId}` for funeral state (deceased, stakeholders)
+
+---
+
+## Grave Consent
+
+When a petition includes grave data and the grave responsible is someone other than the funeral responsible and the deceased, DGM initiates a separate consent flow. The grave responsible receives an Altinn signing instance. No action is needed from the integrating system — this is automatic.
+
+DGM deduplicates consent — resubmitting a petition with unchanged grave data does not create a new consent instance.
+
+Grave consent status is currently not exposed via the API.
+
+---
+
+## End-to-End Walkthrough: Funeral Home
+
+1. **Look up funeral**: `POST /dgm/api/v2/funeral-lookup` with the bereaved person's SSN → get `stakeholderId` and `funeralId`
+2. **Build petition**: Prepare the `data` object with responsibility statement, grave, and rites
+3. **Submit petition**: `POST /dgm/api/v2/petitions` → get `submissionId`
+4. **Wait for signing**: The bereaved receives an SMS and signs in Altinn (no action needed from your system)
+5. **Receive event**: `no.dgm.v2.funeral.updated` arrives at your webhook with `submissionId`
+6. **Fetch and confirm**: `GET /dgm/api/v2/petitions/{submissionId}` then `POST /dgm/api/v2/petitions/{submissionId}/confirm`
+
+## End-to-End Walkthrough: Graveyard Authority / Crematorium
+
+1. **Receive event**: `no.dgm.v2.funeral.updated` arrives — check if `graveyardAuthorities` or `crematoriumId` matches your actor
+2. **Fetch and confirm**: `GET /dgm/api/v2/petitions/{submissionId}` then `POST /dgm/api/v2/petitions/{submissionId}/confirm`
+3. **React**: If changes are needed, submit an updated petition via `POST /dgm/api/v2/petitions` (triggers new signing for the stakeholder)
+
+---
+
+## Glossary
+
+### Key identifiers
+
+| Identifier | Format | Description |
+|------------|--------|-------------|
+| `stakeholderId` | UUID | A person's relationship to a specific funeral. Obtained via funeral lookup |
+| `funeralId` | UUID | A funeral record in DGM |
+| `submissionId` | UUID | A specific petition submission. Returned from POST petition, included in events |
+| `funeralHomeId` | String (listing ID) | A funeral home listing. Not the organization number |
+| `crematoriumId` | String (9 digits) | Organization number of a crematorium |
+| `graveyardId` | UUID (SOSI) | Graveyard identifier from KA |
+| `graveTypeCode` | String | Grave type code from definitions endpoint |
+| `riteTypeCode` | String | Rite type code from definitions endpoint |
+| `burialLocationId` | String (4 digits) | Municipality number for burial location |
+| `placeOfDeathLocationId` | String (4 digits) | Municipality number where death occurred |
+| `dgm-actor-id` | String | HTTP header — municipality number, org number, or listing ID |
+
+### Key terms
+
+- **Funeral**: DGM record from death to burial/cremation
+- **Stakeholder**: A bereaved person's relationship to a funeral (different stakeholderId per funeral)
+- **Petition**: Structured v-0916 replacement — responsibility statement + grave + rites
+- **Submission**: Tracked instance of a posted petition, identified by `submissionId`
+- **Signing**: Stakeholder reviews and approves a petition in Altinn
+- **Read confirmation**: System acknowledges it received and processed a submission
+- **Merge strategy**: DGM carries forward omitted petition parts from the last applied petition
+- **Unconfirmed funeral**: Created manually before Folkeregisteret confirmation — events/notifications queued
+- **Listing**: Addressable unit within a funeral home (department/office/brand)
+- **Declaration (forhåndserklæring)**: Written document giving a person highest priority for funeral responsibility
+- **Ash scattering permit**: Permit from Statsforvalteren required for scattering ashes
+
+### External systems
+
+- **Maskinporten**: Norwegian M2M auth service (https://docs.digdir.no/docs/Maskinporten/)
+- **Altinn**: Norwegian digital public services platform (https://www.altinn.no/)
+- **Altinn Events**: Pub/sub event system (https://docs.altinn.studio/events/)
+- **Folkeregisteret**: National Population Register
+- **KRR**: Common Contact Register — source for phone/email
+- **KA (Hovedorganisasjonen KA)**: Owns graveyard dataset (https://gravplass.net/)
+- **Kartverket**: Norwegian Mapping Authority — municipality numbers (https://www.kartverket.no/)
+- **SOSI**: Norwegian standard for geographic information — used for graveyard IDs
+
+---
+
+## Transition Constraints (V1 → V2)
+
+- V1 and V2 are mutually exclusive per funeral. Once data enters via one version, the funeral is locked.
+- Graveyard authorities and crematoriums must support both V1 and V2 during the transition.
+- During transition, graveyard authorities/crematoriums cannot POST a petition when (a) it specifies a funeral home AND (b) it is the initial POST on that funeral.
+
+---
+
+## Optional: Test Utility Endpoints
+
+Available only in non-production environments. Requires `TestingOnly` authorization policy.
+
+**GET /dgm/api/v2/test-utility/funerals** — Query test funerals
+
+Query params: `minimumParties` (int), `hasResponsible` (bool).
+
+Returns a list of funerals with full stakeholder details including SSN, relations, birth/death dates.
+
+**GET /dgm/api/v2/test-utility/{id}/trigger/funeral-updated** — Re-trigger funeral updated event
+
+Triggers a `no.dgm.v2.funeral.updated` event for testing. Requires a signed submission to exist.

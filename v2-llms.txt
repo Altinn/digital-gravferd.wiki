@@ -1,0 +1,40 @@
+# DGM API V2 — Integration Guide for System Providers
+
+> Digital Gravferdsmelding (DGM) is a centralized Norwegian government system for exchanging funeral data between funeral homes, graveyard authorities, crematoriums, and the bereaved. The V2 API replaces the V1 pattern of responsibility statement + v-0916 PDF with a unified petition that carries all funeral data as structured JSON. This file helps LLM agents understand and implement a working DGM V2 integration.
+
+Important notes:
+- All requests require a Maskinporten JWT in the `Authorization: Bearer <token>` header and a `dgm-actor-id` header identifying the actor.
+- The base URL pattern is `https://{host}/dgm/api/v2/{resource}`. Test environment: `sfvt.apps.tt02.altinn.no`. Production: `sfvt.apps.altinn.no`.
+- The API uses path-based versioning. V2 is currently available as draft (`v2-draft` in some URL segments).
+- V1 and V2 are mutually exclusive per funeral — once a funeral receives data via one version, it is locked to that version.
+- The OpenAPI spec is available at `https://sfvt.apps.tt02.altinn.no/dgm/openapi/v2.json`.
+
+## Docs
+
+- [Getting Started](https://github.com/Altinn/digital-gravferd/wiki/v2-integration-getting-started): Introduction to DGM and how to begin integrating — prerequisites, quick start, API design
+- [Guides Overview](https://github.com/Altinn/digital-gravferd/wiki/v2-integration-guides-overview): End-to-end funeral flow — when someone dies, becoming responsible, flow of data, grave consent, stakeholder contact info
+- [Guide: Petition](https://github.com/Altinn/digital-gravferd/wiki/v2-integration-guides-petition): The core petition flow — building, submitting, signing, fetching, confirming, update semantics, full end-to-end walkthroughs for funeral homes and graveyard authorities
+- [Authentication](https://github.com/Altinn/digital-gravferd/wiki/v2-integration-authentication): Maskinporten JWT setup, dgm-actor-id header, funeral home listings
+- [Authorization](https://github.com/Altinn/digital-gravferd/wiki/v2-integration-authorization): Access rules for funeral homes, graveyard authorities, and crematoriums
+- [Events](https://github.com/Altinn/digital-gravferd/wiki/v2-integration-events): Integration events via Altinn Events — subscriptions, event format, filtering
+- [Glossary](https://github.com/Altinn/digital-gravferd/wiki/v2-integration-glossary): Definitions of all key terms, identifiers, and external systems
+- [API Reference](https://github.com/Altinn/digital-gravferd/wiki/v2-integration-api-reference): Links to Swagger/Scalar UI and OpenAPI spec for test and production
+- [Full LLM Context](https://github.com/Altinn/digital-gravferd/wiki/v2-llms-full.txt): Self-contained reference with all endpoints, validation rules, JSON examples, and enums inlined
+
+## Guides
+
+- [Guide: Create Funeral](https://github.com/Altinn/digital-gravferd/wiki/v2-integration-guides-createfuneral): Manually creating a funeral before the electronic death certificate — unconfirmed state, caveats
+- [Guide: Add Stakeholder](https://github.com/Altinn/digital-gravferd/wiki/v2-integration-guides-addstakeholder): Adding a stakeholder not in Folkeregisteret (e.g. cohabitant)
+- [Guide: Contact Details](https://github.com/Altinn/digital-gravferd/wiki/v2-integration-guides-contactdetails): Updating stakeholder contact information and addresses
+- [Guide: Ash Scattering Permit](https://github.com/Altinn/digital-gravferd/wiki/v2-integration-guides-ashscatteringpermit): Uploading and consuming ash scattering permits
+- [Guide: Declaration](https://github.com/Altinn/digital-gravferd/wiki/v2-integration-guides-declaration): Uploading and consuming declarations (forhåndserklæring)
+
+## Migration
+
+- [Change Set](https://github.com/Altinn/digital-gravferd/wiki/v2-integration-change-set): Complete list of breaking changes and new features from V1 to V2
+- [Migration Guide](https://github.com/Altinn/digital-gravferd/wiki/v2-integration-migration-guide): Step-by-step guide for moving from V1 to V2
+
+## Optional
+
+- [FAQ](https://github.com/Altinn/digital-gravferd/wiki/v2-integration-faq): Frequently asked questions (populated as they arise)
+- [OpenAPI Spec (JSON)](https://sfvt.apps.tt02.altinn.no/dgm/openapi/v2.json): Machine-readable API specification for test environment
