@@ -213,9 +213,20 @@ The `grave` object also has a `deceasedGraveResponsibleMunicipalityIds` field �
 
 #### Grave responsible consent
 
-If the grave responsible is someone different from the funeral responsible, DGM will collect consent from the grave responsible:
+When the petition is signed and the grave data is applied to the funeral, DGM evaluates whether a grave consent flow should be initiated. Consent is required when all of the following conditions are met:
+- A `graveResponsibleSsn` is provided
+- The grave responsible is **not** the deceased
+- The grave responsible is **not** the funeral responsible
+
+When consent is required, DGM automatically creates a separate Altinn signing instance for the grave responsible. This is a different Altinn app from the petition signing — no action is needed from the integrating system.
+
+The consent flow has two variants depending on the grave type:
 - **New grave**: The grave responsible consents to becoming responsible for a new grave.
 - **Existing grave**: The grave responsible consents to allow the funeral responsible to use their existing grave for the burial.
+
+DGM deduplicates consent requests. If a petition is resubmitted with the same grave data as a previous consent, no new consent instance will be created. This prevents unnecessary notifications to the grave responsible.
+
+> Grave consent status is currently not exposed via the API, but may be added to the funeral state endpoint in the future.
 
 ### Rites
 
@@ -283,13 +294,13 @@ Every petition submission — including updates — can trigger a new signing fl
 
 ### Bereaved Signing
 
-When you post a petition and get a submission ID in return, it means the petition was accepted and that an async workflow has started. This workflow has the purpose of allowing the bereaved to see the data that was posted on their behalf and sign that they agree to that data.
+When you post a petition and get a submission ID in return, it means the petition was accepted and that an async workflow has started. This workflow has the purpose of allowing the bereaved to review and sign the responsibility statement that was posted on their behalf.
 
-> IMPORTANT: For now, the user can only see the information about the responsibility statement in the Altinn app.
+> ⚠️ **What the stakeholder sees and signs**: Currently, only the **responsibility statement** is presented to the stakeholder in the Altinn signing app. The grave and rites data that may also be part of the petition are **not** visible to the stakeholder during signing. When the stakeholder signs the responsibility statement, DGM applies the full petition (including grave and rites) to the funeral. This follows the same approach as v1, where signing the responsibility statement was sufficient for the rest of the v-0916 form to be accepted on the back channel. This may change in the future when other means of signing the full petition become available.
 
-The bereaved will receive an SMS indicating that there is a responsibility statement available for signing in their Altinn inbox. The bereaved can log into Altinn.no to find their inbox and the message from DGM. In this message, they can open the signing instance, review its content, and submit it.
+The bereaved will receive an SMS indicating that there is a responsibility statement available for signing in their Altinn inbox. The bereaved can log into Altinn.no to find their inbox and the message from DGM. In this message, they can open the signing instance, review the responsibility statement, and submit it.
 
-A submitted signing instance will trigger an internal event in DGM and result in an update in the funeral. Because the petition gets applied to the funeral. Whenever this happens, DGM publishes an external event to both event feeds(see [Events](v2-integration-events#altinn-events)).
+A submitted signing instance will trigger an internal event in DGM and result in an update in the funeral, because the full petition gets applied to the funeral. Whenever this happens, DGM publishes an external event to both event feeds (see [Events](v2-integration-events#altinn-events)).
 
 ### Receiving Event
 
