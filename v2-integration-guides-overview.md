@@ -34,7 +34,7 @@ Depending on what relation a bereaved has to the deceased, they may have more or
 4. Parents
 5. ...
 
-This order encompasses the relations that are available as relations on a person in Folkeregisteret, with an exception of cohabitants. Cohabitants are a special case because there is not official data about cohabitants, so DGM uses external actors(funeral homes/crematoriums/graveyard authorities) as an authorative source for this information. Read more about this in the [guide about adding a stakeholder](v2-integration-addstakeholder).
+This order encompasses the relations that are available as relations on a person in Folkeregisteret, with an exception of cohabitants. Cohabitants are a special case because there is not official data about cohabitants, so DGM uses external actors(funeral homes/crematoriums/graveyard authorities) as an authorative source for this information. Read more about this in the [guide about adding a stakeholder](v2-integration-guides-addstakeholder).
 
 > The bereaved that are initialized with the funeral are called "stakeholders" in the DGM integration. A stakeholder is a unique relationship between a person and a funeral. The same person would be a different stakeholder for each funeral they are associated with.
 
@@ -50,7 +50,7 @@ When **engaging a funeral home**, the funeral home can prepare the data that oth
 
 When a responsibility form gets submitted, or a `petition` gets signed, both result in the same thing internally in DGM. A `submission`. A `submission` is something that enters the ingestion pipeline of DGM to be processed and eventually is applied to the funeral. When it is applied, DGM emits an integration event about the updated funeral. Systems integrating with DGM can then react to this event.
 
-Read more about `petition` in the [guide about petitions](v2-integration-createpetition).
+Read more about `petition` in the [guide about petitions](v2-integration-guides-petition).
 
 ## The Flow of Data
 

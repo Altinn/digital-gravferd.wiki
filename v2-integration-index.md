@@ -1,18 +1,25 @@
-# DGM API - Version 2 (Work in progress)
+# DGM API — Version 2
 
 > **IMPORTANT**: This page is still under development. Changes may be done.
 
-> **IMPORTANT**: v2 is available as preview, and is not stable yet. The release date of the stable v2 version will be announced early in 2026.
+> **IMPORTANT**: V2 is available in the test environment (TT02). It is not yet released to production.
 
-## What's New in v2
+Version 2 of the DGM API replaces the V1 pattern of posting a `responsibility statement` + `v-0916 PDF` with a unified `petition` that carries all funeral data as structured JSON. A petition contains three parts: `responsibility statement`, `grave`, and `rites`.
 
-- In V1, the main integration pattern revolved around posting a `responsibility statement` and attach a `v-0916 PDF` to it to convey the full funeral intent. This pattern is removed in v2.
-- The new main integration pattern removes the need for the `v-0916 PDF`. It incorporates the data that was previously passed in the PDF as structured data, alongside the `responsibility statement`. The home of this data is inside a `petition`. In v2, `petition` contains 3 data parts; `responsibility statement`, `grave`, `rites`. For more details on the petition pattern, please refer to [the petition pattern page](v2-integration-pattern-petition)
+V2 also introduces read confirmations, a submission-based audit trail, and several endpoint renames and restructurings to improve consistency.
 
-Please refer to the [migration guide](v2-integration-migration-guide) for a detailed guide to move from v1 to v2.
+## Key resources
 
-## Getting Started from Scratch
-
-This section is intended for those who haven't established an integration with DGM yet, but want to setup an integration. 
-
-More info coming soon.
+| Resource | Description |
+| - | - |
+| [Getting Started](v2-integration-getting-started) | Introduction to DGM and how to begin integrating |
+| [Guides Overview](v2-integration-guides-overview) | How a typical funeral flows through DGM, end to end |
+| [Guide: Petition](v2-integration-guides-petition) | The core petition flow — building, submitting, signing, fetching, confirming |
+| [Migration Guide](v2-integration-migration-guide) | Step-by-step guide for moving from V1 to V2 |
+| [Change Set](v2-integration-change-set) | Complete list of breaking changes and new features in V2 |
+| [Authentication](v2-integration-authentication) | Maskinporten JWT and `dgm-actor-id` |
+| [Authorization](v2-integration-authorization) | Access rules for funeral homes, graveyard authorities, and crematoriums |
+| [Events](v2-integration-events) | Integration events and Altinn Events subscriptions |
+| [Glossary](v2-integration-glossary) | Definitions of key terms and identifiers |
+| [API Reference](v2-integration-api-reference) | Swagger / Scalar UI for the test environment |
+| [FAQ](v2-integration-faq) | Frequently asked questions |

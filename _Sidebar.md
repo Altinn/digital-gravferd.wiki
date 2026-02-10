@@ -3,14 +3,14 @@
 - [Home](Home)
 - [How to use this Wiki](How-to-use-this-Wiki)
 
-## Version 2 (Preview version)
+## Version 2
 
-- [**V2 index**](v2-integration-index)
-- [Change set from V1](v2-integration-change-set)
+- [**V2 Index**](v2-integration-index)
+- [**Getting Started**](v2-integration-getting-started)
+- [Change Set from V1](v2-integration-change-set)
 - [**🚀 Migration from V1**](v2-integration-migration-guide)
-<!-- - [**✨ New: Funeral Petitions**](v2-integration-pattern-funeral-petitions) -->
 
-**Getting Started**
+**Authentication & Authorization**
 - [Authentication](v2-integration-authentication)
 - [Authorization](v2-integration-authorization)
 - [Integration Events](v2-integration-events)

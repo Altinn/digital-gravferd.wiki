@@ -119,7 +119,7 @@ V2 introduces changes to the behavior of the petition endpoints.
 - GET uses `submissionId` instead of `partyId` as the identifier
 - The `no.dgm.v2.funeral.updated` event contains the `submissionId`
  
-Please consult the [migration guide](v2-integration-migration-guide) or [petition flow documentation](v2-integration-pattern-petition) for details.
+Please consult the [migration guide](v2-integration-migration-guide) or [petition flow documentation](v2-integration-guides-petition) for details.
 
 ### V1 petition GET response is split across two V2 endpoints
 
