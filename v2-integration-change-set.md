@@ -107,12 +107,12 @@ V2 introduces changes to the behavior of the petition endpoints.
 
 **v1 behavior:**
 - `POST /v1/funeral-petitions` - No return value
-- `GET /v1/funeral-petitions/{partyId}` - Fetch petition by partyId
-- `GET /v1/funeral-petitions/{partyId}/current` - Fetch current applied state
+- `GET /v1/funeral-petitions/{partyId}` - Fetch petition by partyId. Returns a composite response including deceased info, party info, and petition data.
 
 **v2 behavior:**
 - `POST /v2/petitions` - Returns `submissionId`
-- `GET /v2/petitions/{submissionId}` - Fetch petition by submissionId
+- `GET /v2/petitions/{submissionId}` - Fetch petition by submissionId. Returns only the raw submitted petition data and `signedAt`.
+- `GET /v2/funerals/{funeralId}` - Returns the current state of the funeral (deceased, stakeholders, funeral responsible). See [new endpoints for funerals](#new-endpoints-for-funerals).
  
 **Key changes:**
 - POST now returns a `submissionId` for tracking the specific submission
@@ -121,14 +121,16 @@ V2 introduces changes to the behavior of the petition endpoints.
  
 Please consult the [migration guide](v2-integration-migration-guide) or [petition flow documentation](v2-integration-pattern-petition) for details.
 
-### Current funeral state endpoint relocated
+### V1 petition GET response is split across two V2 endpoints
 
-The functionality previously at `GET /v1/funeral-petitions/{partyId}` has been moved and repurposed:
- 
-- **Old:** `GET /v1/funeral-petitions/{partyId}` - returned the current petition applied to the funeral
-- **New:** `GET /v2/funerals/{funeralId}` - returns the state of the funeral
- 
-This endpoint is no longer part of the petitions API and now lives under the funerals resource with enhanced functionality.
+In v1, `GET /v1/funeral-petitions/{partyId}` returned a composite response containing deceased info, party info, and the petition data (responsibility statement, grave, rites) in a single call.
+
+In v2, this information is split:
+
+- **Petition data:** `GET /v2/petitions/{submissionId}` returns the raw submitted petition data (`stakeholderId`, `data`, `signedAt`). It no longer includes deceased or party information.
+- **Funeral state:** `GET /v2/funerals/{funeralId}` returns the current state of the funeral (`deceased`, `stakeholders`, `gfa`). It does not include petition details like responsibility statement, grave, or rites.
+
+Consumers who relied on the v1 composite response will need to call both endpoints to get the equivalent information.
 
 ### Changes to response from funeral lookup endpoint
 
@@ -199,6 +201,129 @@ Returns `400 Bad Request` when trying to add a stakeholder that already exists.
 
 `deprecatedFrom` in v1 acted as a `validTo` in v1, so in v2, we've renamed it to `validTo` to better reflect its purpose.
 
+### Stakeholder POST response shape changed
+
+**v1 behavior:**
+
+`POST /v1/party` returned a wrapped response:
+```json
+{
+    "id": "06bfd3ce-2a81-4e7a-be75-d3a992ba0c89"
+}
+```
+
+**v2 behavior:**
+
+`POST /v2/stakeholders` returns a raw GUID:
+```json
+"06bfd3ce-2a81-4e7a-be75-d3a992ba0c89"
+```
+
+### Contact details response restructured
+
+**v1 behavior:**
+
+`GET /v1/party/{partyId}/contact-details` returned a single flat object:
+```json
+{
+    "phone": "12345678",
+    "email": "test@example.com",
+    "source": "Other"
+}
+```
+
+**v2 behavior:**
+
+`GET /v2/stakeholders/{id}/contact-details` returns a list of envelope objects. Each source (KRR, manually added) is returned as a separate entry:
+```json
+[
+    {
+        "data": { "phone": "12345678", "email": "test@example.com" },
+        "source": "Krr"
+    },
+    {
+        "data": { "phone": "87654321", "email": "other@example.com" },
+        "source": "Other"
+    }
+]
+```
+
+The same envelope pattern applies to the POST response.
+
+### Address response restructured and field renamed
+
+**v1 behavior:**
+
+Address endpoints returned flat objects with the field `municipalityNumber`:
+```json
+{
+    "streetName": "Testveien",
+    "streetNumber": "1",
+    "postalCode": "7030",
+    "city": "Trondheim",
+    "municipalityNumber": "5001",
+    "source": "Other"
+}
+```
+
+**v2 behavior:**
+
+Address endpoints return envelope objects with the field renamed to `municipality`:
+```json
+{
+    "data": {
+        "streetName": "Testveien",
+        "streetNumber": "1",
+        "postalCode": "7030",
+        "city": "Trondheim",
+        "municipality": "5001"
+    },
+    "source": "Other"
+}
+```
+
+Key changes:
+- `municipalityNumber` is renamed to `municipality`
+- Address data is nested inside a `data` property
+- GET returns a list of envelopes (Folkeregisteret address + manually added address)
+
+### Petition GET response no longer includes deceased and party information
+
+**v1 behavior:**
+
+`GET /v1/funeral-petitions/{partyId}` returned a composite response including deceased info, party info, and petition data:
+```json
+{
+    "partyId": "...",
+    "deceased": { "ssn": "...", "firstName": "...", ... },
+    "party": { "id": "...", "ssn": "...", "firstName": "...", ... },
+    "data": { "responsibilityStatement": { ... }, "grave": { ... }, "rites": [ ... ] }
+}
+```
+
+**v2 behavior:**
+
+`GET /v2/petitions/{submissionId}` returns only the raw submitted petition data:
+```json
+{
+    "stakeholderId": "...",
+    "data": { "responsibilityStatement": { ... }, "grave": { ... }, "rites": [ ... ] },
+    "signedAt": "2026-01-09T14:30:00+02:00"
+}
+```
+
+Deceased and party information is no longer part of this response. Use `GET /v2/funerals/{funeralId}` for funeral state information. See [V1 petition GET response is split](#v1-petition-get-response-is-split-across-two-v2-endpoints).
+
+### Petition POST status code changed
+
+**v1 behavior:**
+
+`POST /v1/funeral-petitions` returned `202 Accepted` with no response body.
+
+**v2 behavior:**
+
+`POST /v2/petitions` returns `200 OK` with the `submissionId` as the response body.
+
 ### Folkeregisteret relations has presedence over parties added manually
 
 More info coming soon
@@ -249,7 +374,7 @@ This section aims to provide an overview of what endpoints are continued or are 
 
 | V1 Endpoint | V2 Endpoint | Notes |
 | - | - | - |
-| `GET: /dgm/api/v1-preview/police-feed` | `GET: /dgm/api/v2-draft/police-feed` | Subject to change until approved by the police |
+| `GET: /dgm/api/v1-draft/police-feed` | `GET: /dgm/api/v2-draft/police-feed` | Subject to change until approved by the police |
 
 ### Definitions
 
@@ -270,7 +395,7 @@ This section aims to provide an overview of what endpoints are continued or are 
 
 | V1 Endpoint | V2 Endpoint | Notes |
 | - | - | - |
-| `GET: /dgm/api/v1/funeral-homes` | `GET: /dgm/api/v2/funeral-homes` | Continued |
+| `GET: /dgm/api/v1/funeral-homes` | `GET: /dgm/api/v2/funeral-homes` | Response now includes `phone` field |
 | `GET: /dgm/api/v1/funeral-homes/{id}/contact-details` | `GET: /dgm/api/v2/funeral-homes/{id}` | [Rename endpoint](#rename-funeral-homes-endpoint) |
 
 ### Funeral lookup
@@ -283,24 +408,24 @@ This section aims to provide an overview of what endpoints are continued or are 
 
 | V1 Endpoint | V2 Endpoint | Notes |
 | - | - | - |
-| `GET: /dgm/api/v1/funeral-petitions/{partyId}/current` | `GET: /dgm/api/v2/funerals/{funeralId}` | [Relocated and repurposed](#current-funeral-state-endpoint-relocated) |
+| `GET: /dgm/api/v1/funeral-petitions/{partyId}` (funeral state part) | `GET: /dgm/api/v2/funerals/{funeralId}` | [V1 response split](#v1-petition-get-response-is-split-across-two-v2-endpoints) |
 
 ### Petitions (formerly funeral-petitions)
 
 | V1 Endpoint | V2 Endpoint | Notes |
 | - | - | - |
-| `POST: /dgm/api/v1/funeral-petitions` | `POST: /dgm/api/v2/petitions` | [Behavioral changes](#petition-flow-behavior-changes) |
-| `GET: /dgm/api/v1/funeral-petitions/{partyId}` | `GET: /dgm/api/v2/petitions/{submissionId}` | [Behavioral changes](#petition-flow-behavior-changes) |
+| `POST: /dgm/api/v1/funeral-petitions` | `POST: /dgm/api/v2/petitions` | [Behavioral changes](#petition-flow-behavior-changes), [status code changed](#petition-post-status-code-changed) |
+| `GET: /dgm/api/v1/funeral-petitions/{partyId}` | `GET: /dgm/api/v2/petitions/{submissionId}` | [Behavioral changes](#petition-flow-behavior-changes), [response restructured](#petition-get-response-no-longer-includes-deceased-and-party-information) |
 
 ### Stakeholders (formerly party)
 
 | V1 Endpoint | V2 Endpoint | Notes |
 | - | - | - |
-| `POST: /dgm/api/v1/party` | `POST: /dgm/api/v2/stakeholders` | [Renamed](#party-endpoints-renamed-to-stakeholders) |
-| `POST: /dgm/api/v1/party/{partyId}/addresses` | `POST: /dgm/api/v2/stakeholders/{id}/addresses` | [Renamed](#party-endpoints-renamed-to-stakeholders) |
-| `GET: /dgm/api/v1/party/{partyId}/addresses` | `GET: /dgm/api/v2/stakeholders/{id}/addresses` | [Renamed](#party-endpoints-renamed-to-stakeholders) |
-| `POST: /dgm/api/v1/party/{partyId}/contact-details` | `POST: /dgm/api/v2/stakeholders/{id}/contact-details` | [Renamed](#party-endpoints-renamed-to-stakeholders) |
-| `GET: /dgm/api/v1/party/{partyId}/contact-details` | `GET: /dgm/api/v2/stakeholders/{id}/contact-details` | [Renamed](#party-endpoints-renamed-to-stakeholders) |
+| `POST: /dgm/api/v1/party` | `POST: /dgm/api/v2/stakeholders` | [Renamed](#party-endpoints-renamed-to-stakeholders), [response shape changed](#stakeholder-post-response-shape-changed) |
+| `POST: /dgm/api/v1/party/{partyId}/addresses` | `POST: /dgm/api/v2/stakeholders/{id}/addresses` | [Renamed](#party-endpoints-renamed-to-stakeholders), [response restructured](#address-response-restructured-and-field-renamed) |
+| `GET: /dgm/api/v1/party/{partyId}/addresses` | `GET: /dgm/api/v2/stakeholders/{id}/addresses` | [Renamed](#party-endpoints-renamed-to-stakeholders), [response restructured](#address-response-restructured-and-field-renamed) |
+| `POST: /dgm/api/v1/party/{partyId}/contact-details` | `POST: /dgm/api/v2/stakeholders/{id}/contact-details` | [Renamed](#party-endpoints-renamed-to-stakeholders), [response restructured](#contact-details-response-restructured) |
+| `GET: /dgm/api/v1/party/{partyId}/contact-details` | `GET: /dgm/api/v2/stakeholders/{id}/contact-details` | [Renamed](#party-endpoints-renamed-to-stakeholders), [response restructured](#contact-details-response-restructured) |
 
 ### Responsibility statements
 
@@ -316,8 +441,8 @@ This section aims to provide an overview of what endpoints are continued or are 
 
 | V1 Endpoint | V2 Endpoint | Notes |
 | - | - | - |
-| `GET: /dgm/api/v1/test-utility/funerals` | `GET: /dgm/api/v2/test-utility/funerals` | Continued |
-| `GET: /dgm/api/v1/test-utility/{id}/trigger/funeral-updated` | `GET: /dgm/api/v2/test-utility/{id}/trigger/funeral-updated` | Continued |
+| `GET: /dgm/api/v1/test-utility/funerals` | `GET: /dgm/api/v2/test-utility/funerals` | Response model changed: `parties`→`stakeholders`, `currentResponsibilityStatement`→`state`, relation property names updated |
+| `GET: /dgm/api/v1/test-utility/{id}/trigger/funeral-updated` | `GET: /dgm/api/v2/test-utility/{id}/trigger/funeral-updated` | Now requires a signed submission to exist |
 
 ## Deprecations
 
@@ -332,8 +457,14 @@ All v1 endpoints will be deprecated as the stable release of v2 becomes availabl
 
 ### New endpoints for funerals
 
-- `POST: /dgm/api/v2/funerals/{funeralId}`: Creates a funeral if it does not exist in DGM yet. Please refer to the [guide on funeral creation](v2-integration-guides-createfuneral) for important details on this.
-- `GET: /dgm/api/v2/funerals/{funeralId}`: Returns the current state that DGM holds on the funeral.
+- `POST: /dgm/api/v2/funerals`: Creates a funeral if it does not exist in DGM yet. Takes a `deceasedSsn` in the request body. Please refer to the [guide on funeral creation](v2-integration-guides-createfuneral) for important details on this.
+- `GET: /dgm/api/v2/funerals/{funeralId}`: Returns the current state that DGM holds on the funeral. The response contains:
+  - `id` - Funeral ID
+  - `deceased` - Name and address of the deceased
+  - `stakeholders` - List of stakeholders with ID, SSN, phone, and email
+  - `gfa` - The funeral responsible (nullable), same shape as a stakeholder
+  
+  Note: This endpoint does not return petition details such as responsibility statement, grave, or rites. Use `GET /v2/petitions/{submissionId}` for that.
 
 ## General information
 
