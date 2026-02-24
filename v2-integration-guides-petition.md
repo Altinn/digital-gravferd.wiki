@@ -14,7 +14,7 @@ The petition flow will likely be the core part of your integration with DGM. It 
 - The grave to be used or created
 - The rites to be performed
 
-When changes to these parts are made in your system, it is essential that the changes are submitted to DGM, as DGM is the source of truth for multiple parties involved in the funeral, and they can be directly affected by changes to these parts.
+When changes to these parts are made in your system, it is essential that the changes are submitted to DGM, as DGM is **THE SOURCE OF TRUTH** for multiple parties involved in the funeral, and they can be directly affected by changes to these parts.
 
 When other parties makes changes to a funeral, it is expected that your systems stays in sync with these changes, via the events that are issued by DGM. DGM issues a `no.dgm.v2.funeral.updated` event whenever a funeral is updated by a petition being applied to it. The event contains a reference to the submission for that petition(`submissionId`), and that can be used to fetch the updated data.
 
@@ -284,7 +284,16 @@ sequenceDiagram
 
 ### Update semantics
 
-When you submit a petition for a funeral that already has an applied petition, DGM uses a **merge strategy** during ingestion. You only need to include the parts that have changed — DGM will carry forward unchanged parts from the last applied petition.
+When you submit a petition for a funeral that already has an applied petition, DGM uses a **merge strategy** during ingestion. You only need to include the parts that have changed. DGM will carry forward unchanged parts from the last applied petition.
+
+The possible parts in a petition are:
+- `responsibilityStatement`
+- `grave`
+- `rites`
+
+> IMPORTANT: ⚠️ Each part must be included in its full form, not partial.
+
+> IMPORTANT: We recommend submitting the entire petition data to avoid unforseen merging issues.
 
 **Example:** A funeral home first submits a petition with `responsibilityStatement` and `grave`. Later, rites are decided. The funeral home can submit a new petition containing only `rites`, and DGM will merge the previously applied `responsibilityStatement` and `grave` into this new submission.
 

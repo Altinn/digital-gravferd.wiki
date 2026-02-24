@@ -32,6 +32,8 @@ A funeral in an unconfirmed state has the following characteristics:
 - **No notifications sent to other stakeholders**: When a stakeholder signs a petition and becomes funeral responsible, other stakeholders will NOT receive the usual SMS notifications about the responsibility decision
 - **No integration events issued**: Systems will not receive events about funeral updates
 - **Limited functionality**: The funeral exists but remains in a limited state
+
+> IMPORTANT: This means that creamtoriums, graveyard authorities and funeral homes won't receive anything until the funeral is confirmed by Folkeregisteret. 
  
 ### What Happens When a Stakeholder Takes Responsibility
 
@@ -49,7 +51,7 @@ When DGM eventually receives an event from Folkeregisteret confirming the death,
 - Integration events are issued to subscribed systems
 - The funeral becomes fully functional
 
-⚠️ **Critical implication**: If significant time has passed, or if decisions have changed since the initial petition was signed, stakeholders will receive notifications about potentially outdated information.
+> IMPORTANT: This means that creamtoriums, graveyard authorities and funeral homes will receive an event when the funeral is finally confirmed, when there is updates available.
  
 ## Important Considerations
  

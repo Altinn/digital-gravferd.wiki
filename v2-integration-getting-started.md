@@ -22,7 +22,12 @@ When a person dies in Norway, a doctor issues an electronic death certificate. F
 
 ### 2. A stakeholder engages a funeral home
 
-The bereaved relatives are called `stakeholders` in DGM. A stakeholder typically contacts a funeral home to help arrange the funeral. The funeral home system looks up the funeral in DGM using the stakeholder's SSN, which returns a `stakeholderId` — the key identifier for all subsequent operations.
+The bereaved relatives are called `stakeholders` in DGM. A stakeholder typically contacts a funeral home to help arrange the funeral. With DGM, this can happen in two ways:
+
+1. The stakeholder reaches out directly to the funeral home
+2. The stakeholder submits the Altinn responsibility form, and the funeral home receives this via an event from Altinn Events.
+
+The funeral home system looks up the funeral in DGM using the stakeholder's SSN, which returns a `stakeholderId` — the key identifier for all subsequent operations.
 
 ### 3. A petition is submitted
 
@@ -45,7 +50,7 @@ After signing, DGM applies the petition to the funeral and publishes a `no.dgm.v
 
 Subscribing systems (funeral homes, graveyard authorities, crematoriums) receive the event, fetch the petition data using the `submissionId`, and confirm receipt. This read confirmation is an important part of DGM's integrity model — it ensures that no party is left out of the loop.
 
-If changes are needed (e.g., switching from cremation to coffin burial), any party can submit an updated petition, triggering a new signing cycle. DGM uses a merge strategy, so you only need to include the parts that changed, even though we recommend submitting the entire petition to avoid any unexpected behavior.
+If changes are needed (e.g., switching from cremation to coffin burial), any party can submit an updated petition, triggering a new signing cycle. DGM uses a merge strategy, so you only need to include the data parts that changed, even though we recommend submitting the entire petition to avoid any unexpected behavior.
 
 ```mermaid
 graph TB

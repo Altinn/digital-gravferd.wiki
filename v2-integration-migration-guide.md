@@ -24,8 +24,8 @@ Read more in [the change set](v2-integration-change-set#v1-and-v2-flows-are-mutu
 ### Transition constraint for graveyard authorities and crematoriums
 
 During the transition, graveyard authorities and crematoriums are **not allowed** to POST a petition when both of the following are true:
-- The petition specifies a funeral home
 - It is the initial POST on that funeral
+- The petition specifies a funeral home
 
 This prevents data from being locked to a version the funeral home's system can't handle. Read more in [the change set](v2-integration-change-set#contraint-for-graveyard-authorities-and-crematoriums-during-transition).
 
