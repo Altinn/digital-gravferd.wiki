@@ -87,6 +87,7 @@ Before you can integrate with the DGM API, you need:
 1. **Maskinporten access** — your organization must be enrolled with Maskinporten. See [Digdir's guide](https://samarbeid.digdir.no/maskinporten/konsument/119).
 2. **DGM scope** — request access to the appropriate scope (`dgm:funeralhome` or `dgm:graveyardauthority`) by contacting dgm@statsforvalteren.no.
 3. **DGM Actor ID** — understand which identifier your system should use in the `dgm-actor-id` header. See [Authentication](v2-integration-authentication#what-is-a-dgm-actor-id).
+4. **⚠️ Understand transition constraints** — if integrating during the v1/v2 transition period, read the [Transition Constraints](v2-integration-transition-constraints) page to understand version locking and actor-specific requirements.
 
 ## Quick start
 

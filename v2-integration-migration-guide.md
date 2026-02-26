@@ -12,22 +12,16 @@ The guide applies to all system providers — funeral homes, graveyard authoriti
 
 ## Before you begin
 
-### V1 and V2 are mutually exclusive
-
-When a funeral first receives data via v1 or v2 endpoints, the version is locked for that funeral. You cannot mix v1 and v2 on the same funeral. This means:
-
-- **Graveyard authorities and crematoriums** must support both v1 and v2 simultaneously during the transition, because different funeral homes may use different versions.
-- **Funeral homes** can migrate at their own pace — once you switch to v2, all new funerals you initiate will use v2.
-
-Read more in [the change set](v2-integration-change-set#v1-and-v2-flows-are-mutually-exclusive).
-
-### Transition constraint for graveyard authorities and crematoriums
-
-During the transition, graveyard authorities and crematoriums are **not allowed** to POST a petition when both of the following are true:
-- It is the initial POST on that funeral
-- The petition specifies a funeral home
-
-This prevents data from being locked to a version the funeral home's system can't handle. Read more in [the change set](v2-integration-change-set#contraint-for-graveyard-authorities-and-crematoriums-during-transition).
+> ⚠️ **CRITICAL: Understand the transition constraints**
+> 
+> V1 and V2 are mutually exclusive — you cannot mix versions on the same funeral. During the transition period, specific constraints apply to graveyard authorities, crematoriums, and funeral homes.
+> 
+> **Please read the [Transition Constraints](v2-integration-transition-constraints) page before migrating.** It contains critical information about:
+> - Per-funeral version locking
+> - Actor-specific requirements during transition
+> - The initial POST constraint for graveyard authorities and crematoriums
+> 
+> Understanding these constraints will prevent integration issues and ensure smooth migration.
 
 ### Useful links
 

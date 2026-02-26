@@ -16,6 +16,7 @@ V2 also introduces read confirmations, a submission-based audit trail, and sever
 | [Guides Overview](v2-integration-guides-overview) | How a typical funeral flows through DGM, end to end |
 | [Guide: Petition](v2-integration-guides-petition) | The core petition flow — building, submitting, signing, fetching, confirming |
 | [Migration Guide](v2-integration-migration-guide) | Step-by-step guide for moving from V1 to V2 |
+| [Transition Constraints](v2-integration-transition-constraints) | ⚠️ Critical rules about V1/V2 mutual exclusivity and actor-specific constraints |
 | [Change Set](v2-integration-change-set) | Complete list of breaking changes and new features in V2 |
 | [Authentication](v2-integration-authentication) | Maskinporten JWT and `dgm-actor-id` |
 | [Authorization](v2-integration-authorization) | Access rules for funeral homes, graveyard authorities, and crematoriums |

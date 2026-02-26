@@ -7,8 +7,11 @@
 
 - [**V2 Index**](v2-integration-index)
 - [**Getting Started**](v2-integration-getting-started)
+
+**⚠️ Transition from V1**
+- [Migration Guide](v2-integration-migration-guide)
+- [Transition Constraints](v2-integration-transition-constraints)
 - [Change Set from V1](v2-integration-change-set)
-- [**🚀 Migration from V1**](v2-integration-migration-guide)
 
 **Authentication & Authorization**
 - [Authentication](v2-integration-authentication)
@@ -28,6 +31,8 @@
 - [API Reference](v2-integration-api-reference)
 - [Glossary](v2-integration-glossary)
 - [FAQ](v2-integration-faq)
+- [v2-llms-full.txt](v2-llms-full.txt)
+- [v2-llms.txt](v2-llms.txt)
 
 ---
 
