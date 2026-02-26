@@ -13,7 +13,7 @@ Important notes:
 
 - [Getting Started](https://github.com/Altinn/digital-gravferd/wiki/v2-integration-getting-started): Introduction to DGM and how to begin integrating — prerequisites, quick start, API design
 - [Guides Overview](https://github.com/Altinn/digital-gravferd/wiki/v2-integration-guides-overview): End-to-end funeral flow — when someone dies, becoming responsible, flow of data, grave consent, stakeholder contact info
-- [Guide: Petition](https://github.com/Altinn/digital-gravferd/wiki/v2-integration-guides-petition): The core petition flow — building, submitting, signing, fetching, confirming, update semantics, full end-to-end walkthroughs for funeral homes and graveyard authorities
+- [Guide: Petition](https://github.com/Altinn/digital-gravferd/wiki/v2-integration-guides-petition): The core petition flow — building, submitting, signing, fetching, confirming, update semantics, full end-to-end walkthroughs for funeral homes and graveyard authorities. Includes how to use grave type definitions (`expectedAttributes`) and how to send grave type attributes (`graveTypeAttributes`) in petitions.
 - [Authentication](https://github.com/Altinn/digital-gravferd/wiki/v2-integration-authentication): Maskinporten JWT setup, dgm-actor-id header, funeral home listings
 - [Authorization](https://github.com/Altinn/digital-gravferd/wiki/v2-integration-authorization): Access rules for funeral homes, graveyard authorities, and crematoriums
 - [Events](https://github.com/Altinn/digital-gravferd/wiki/v2-integration-events): Integration events via Altinn Events — subscriptions, event format, filtering
@@ -38,3 +38,5 @@ Important notes:
 
 - [FAQ](https://github.com/Altinn/digital-gravferd/wiki/v2-integration-faq): Frequently asked questions (populated as they arise)
 - [OpenAPI Spec (JSON)](https://sfvt.apps.tt02.altinn.no/dgm/openapi/v2.json): Machine-readable API specification for test environment
+
+Note: In TT02, grave type definitions currently return `expectedAttributes: []` for all grave types. Integrators should still implement support for `expectedAttributes` and `graveTypeAttributes`, as attributes may be added later.

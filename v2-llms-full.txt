@@ -566,22 +566,85 @@ Response `200 OK`:
 ```json
 [
     {
-        "name": "Kistegrav ordinær",
+        "name": "Anonym kistegrav",
+        "code": "COFFIN_ANONYMOUS",
+        "validTo": null,
+        "expectedAttributes": []
+    },
+    {
+        "name": "Tilrettelagt kistegrav",
+        "code": "COFFIN_FACILITATED",
+        "validTo": null,
+        "expectedAttributes": []
+    },
+    {
+        "name": "Kistegrav",
         "code": "COFFIN_ORDINARY",
         "validTo": null,
-        "expectedAttributes": [
-            {
-                "key": "some_attribute",
-                "name": "Some Attribute",
-                "expectedType": "string",
-                "isRequired": true
-            }
-        ]
+        "expectedAttributes": []
+    },
+    {
+        "name": "Anonym urnegrav",
+        "code": "URN_ANONYMOUS",
+        "validTo": null,
+        "expectedAttributes": []
+    },
+    {
+        "name": "Tilrettelagt urnegrav",
+        "code": "URN_FACILITATED",
+        "validTo": null,
+        "expectedAttributes": []
+    },
+    {
+        "name": "Urne i navnet minnelund",
+        "code": "URN_NAMED_MEMORIAL_GROVE",
+        "validTo": null,
+        "expectedAttributes": []
+    },
+    {
+        "name": "Urnegrav",
+        "code": "URN_ORDINARY",
+        "validTo": null,
+        "expectedAttributes": []
+    },
+    {
+        "name": "Urne i urnevegg",
+        "code": "URN_WALL",
+        "validTo": null,
+        "expectedAttributes": []
     }
 ]
 ```
 - `validTo`: If set, the type is no longer valid after this date.
 - `expectedAttributes`: Attributes to provide as `graveTypeAttributes` in the petition's `newGrave`.
+
+In TT02, grave types currently return `expectedAttributes: []` for all grave types. That means that `graveTypeAttributes` is not currently needed for the existing set of grave types.
+
+Illustrative example (non-authoritative): In the future, DGM may add attributes to grave types when the domain requirements are clarified. For example, a grave type could allow an attribute to describe whether a grave is *dobbel dybde*.
+
+```json
+{
+    "name": "Kistegrav",
+    "code": "COFFIN_ORDINARY",
+    "validTo": null,
+    "expectedAttributes": [
+        {
+            "key": "isDoubleDepth",
+            "name": "Dobbel dybde",
+            "expectedType": "boolean",
+            "isRequired": false
+        }
+    ]
+}
+```
+
+If the `expectedAttributes` list contains `isDoubleDepth`, you can provide it in the petition like this:
+
+```json
+"graveTypeAttributes": {
+    "isDoubleDepth": "true"
+}
+```
 
 ---
 

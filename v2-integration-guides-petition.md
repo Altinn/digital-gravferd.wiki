@@ -170,7 +170,134 @@ The `grave` part is optional, and communicates which grave the coffin or urn sho
 
 The `grave` object also has a `deceasedGraveResponsibleMunicipalityIds` field — an array of municipality IDs indicating municipalities the deceased had responsibility for graves in.
 
-**New grave example:**
+#### Grave type attributes
+
+Some grave types may require additional attributes beyond the `graveTypeCode`. These are modeled as key/value pairs in `graveTypeAttributes`.
+
+The expected attributes for each grave type are defined by DGM and can be looked up from:
+
+- `GET /dgm/api/v2/definitions/grave-types`
+
+Each grave type includes an `expectedAttributes` array describing which attribute keys are supported (and whether they are required):
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `expectedAttributes[].key` | string | The attribute key to use in `graveTypeAttributes`. |
+| `expectedAttributes[].name` | string | Human friendly name of the attribute (may be Norwegian). |
+| `expectedAttributes[].expectedType` | string | The expected type of the value. The payload itself is key/value strings, so this defines how DGM validates/parses it. |
+| `expectedAttributes[].isRequired` | boolean | Whether the attribute is required for this grave type. |
+
+When posting a petition, include attributes under `grave.newGrave.graveTypeAttributes` as an object of string values:
+
+```json
+"graveTypeAttributes": {
+    "someKey": "someValue"
+}
+```
+
+##### Example from TT02 (current state)
+
+In TT02, grave types currently return `expectedAttributes: []` for all grave types. That means that `graveTypeAttributes` is not currently needed for the existing set of grave types.
+
+```json
+[
+    {
+        "name": "Anonym kistegrav",
+        "code": "COFFIN_ANONYMOUS",
+        "validTo": null,
+        "expectedAttributes": []
+    },
+    {
+        "name": "Tilrettelagt kistegrav",
+        "code": "COFFIN_FACILITATED",
+        "validTo": null,
+        "expectedAttributes": []
+    },
+    {
+        "name": "Kistegrav",
+        "code": "COFFIN_ORDINARY",
+        "validTo": null,
+        "expectedAttributes": []
+    },
+    {
+        "name": "Anonym urnegrav",
+        "code": "URN_ANONYMOUS",
+        "validTo": null,
+        "expectedAttributes": []
+    },
+    {
+        "name": "Tilrettelagt urnegrav",
+        "code": "URN_FACILITATED",
+        "validTo": null,
+        "expectedAttributes": []
+    },
+    {
+        "name": "Urne i navnet minnelund",
+        "code": "URN_NAMED_MEMORIAL_GROVE",
+        "validTo": null,
+        "expectedAttributes": []
+    },
+    {
+        "name": "Urnegrav",
+        "code": "URN_ORDINARY",
+        "validTo": null,
+        "expectedAttributes": []
+    },
+    {
+        "name": "Urne i urnevegg",
+        "code": "URN_WALL",
+        "validTo": null,
+        "expectedAttributes": []
+    }
+]
+```
+
+##### Illustrative example (non-authoritative)
+
+In the future, DGM may add attributes to grave types when the domain requirements are clarified. For example, a grave type could allow an attribute to describe whether a grave is *dobbel dybde*.
+
+This is an illustrative example only (not a statement of what TT02/production currently returns):
+
+```json
+{
+    "name": "Kistegrav",
+    "code": "COFFIN_ORDINARY",
+    "validTo": null,
+    "expectedAttributes": [
+        {
+            "key": "isDoubleDepth",
+            "name": "Dobbel dybde",
+            "expectedType": "boolean",
+            "isRequired": false
+        }
+    ]
+}
+```
+
+If the `expectedAttributes` list contains `isDoubleDepth`, you can provide it in the petition like this:
+
+```json
+"newGrave": {
+    "graveyardId": "cd58cdc2-2601-439d-b45f-8444db886bdd",
+    "graveTypeCode": "COFFIN_ORDINARY",
+    "graveResponsibleSsn": "21833148955",
+    "graveTypeAttributes": {
+        "isDoubleDepth": "true"
+    }
+}
+```
+
+##### Validation semantics
+
+DGM validates `graveTypeAttributes` against the `expectedAttributes` of the selected `graveTypeCode`.
+
+- **Required attributes**: Any attribute marked `isRequired: true` must be present.
+- **No unexpected keys**: Keys not present in `expectedAttributes` may be rejected.
+- **Type validation**: DGM may validate and parse values based on `expectedType` (for example booleans).
+
+Because `expectedAttributes` is part of the public contract, integrators should implement support for it even if it is currently empty in TT02.
+
+ **New grave example:**
 ```json
 "grave": {
     "newGrave": {
