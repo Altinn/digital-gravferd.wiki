@@ -488,7 +488,7 @@ During the transition phase from v1 to v2, graveyard authorities and crematorium
 - The petition specifies a funeral home
 - It is the initial POST operation on that funeral
 
-The reasons for this is that graveyard authorities and crematoriums won't know if a funeral home has a system that is compatible with version 1 or 2. And to avoid a situation where the data is not receivable by a funeral home, we've decided to block this situation entirely. In the transition phase, graveyard authorities and crematoriums should not use DGM when the conditions above applies.
+The reasons for this is that graveyard authorities and crematoriums won't know if a funeral home has a system that is compatible with version 1 or 2. And to avoid a situation where the data is not receivable by a funeral home, we've decided to disallow this situation entirely. In the transition phase, graveyard authorities and crematoriums should not use DGM when the conditions above applies.
 
 We expect this to apply to only a small number of funerals as we've seen a tendency of data flowing from a funeral home first most of the times.
 

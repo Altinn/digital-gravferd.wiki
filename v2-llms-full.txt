@@ -891,9 +891,10 @@ Grave consent status is currently not exposed via the API.
 
 ## Transition Constraints (V1 → V2)
 
-- V1 and V2 are mutually exclusive per funeral. Once data enters via one version, the funeral is locked.
+- V1 and V2 are mutually exclusive per funeral. Once data enters via one version, the funeral is locked. Attempting to access a locked funeral from the other version returns **409 Conflict** — permanent, not retryable.
 - Graveyard authorities and crematoriums must support both V1 and V2 during the transition.
-- During transition, graveyard authorities/crematoriums cannot POST a petition when (a) it specifies a funeral home AND (b) it is the initial POST on that funeral.
+- During transition, graveyard authorities/crematoriums cannot POST a petition when (a) it specifies a funeral home AND (b) it is the initial POST on that funeral. Returns **409 Conflict** if violated.
+- Lookup endpoints silently filter out funerals locked to another version. No 409 response.
 
 ---
 

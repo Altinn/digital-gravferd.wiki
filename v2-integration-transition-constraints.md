@@ -8,36 +8,38 @@ This page explains the critical constraints that exist during the transition per
 
 ## ⚠️ Key Constraints Overview
 
-> **TL;DR** — If you're integrating with DGM during the transition period, you need to understand these three critical rules:
+> **TL;DR** — If you're integrating with DGM during the transition period, you need to understand these critical rules:
 
-1. **Per-funeral version blocking**: A funeral is locked to a specific version once it has been interacted with by one of your systems. If you POST to a v1 endpoint, you block v2. If you POST to a v2 endpoint, you block v1. You cannot mix v1 and v2 on the same funeral. 
+1. **Per-funeral version locking**: A funeral is locked to a specific version once it has been POST-ed to by one of your systems. If you POST to a v1 endpoint, the funeral is locked to v1. If you POST to a v2 endpoint, the funeral is locked to v2. You cannot mix v1 and v2 on the same funeral.
 
    Special case: When the stakeholders initiates the funeral process by submitting the Altinn funeral responsibility form, DGM cannot lock the funeral to a version yet, because DGM cannot know which version the recipients of the data support. This means in this case, you will receive an event of a funeral update for both V1 and V2. They share the same funeral ID, so it is possible to match these events.
 
-2. **Graveyard authorities and crematoriums must support both versions**: During the transition, systems for graveyard authorities and crematoriums must handle both v1 and v2 funerals simultaneously because different funeral homes may use different versions. Without support for both versions, a funeral home system cannot submit via v2 because the data might not be receivable. We are avoiding this by requiring support for both versions. 
+2. **Graveyard authorities and crematoriums must support both versions**: During the transition, systems for graveyard authorities and crematoriums must handle both v1 and v2 funerals simultaneously because different funeral homes may use different versions. Without support for both versions, a funeral home system cannot submit via v2 because the data might not be receivable. We are avoiding this by requiring support for both versions.
 
-3. **Initial POST constraint for graveyard authorities and crematoriums**: You are **not allowed** to make the initial POST on a funeral when both of these conditions are true:
-   - It is the first POST operation on that funeral (no data submitted yet)
-   - The petition specifies a funeral home
-   
-    This is because you won't know which version the funeral home supports. This will be enforced by DGM as a validation rule as well.
+3. **Version lock initiation constraint**: Graveyard authorities and crematoriums cannot be the system that initiates the version lock on a funeral when a funeral home is already set on the funeral (from the Altinn responsibility form). The first POST that locks the version must come from the funeral home's system. Violating this returns **409 Conflict**.
+
+4. **Funeral home change constraint**: Graveyard authorities and crematoriums cannot change the funeral home on a funeral. A petition may include a `funeralHomeId`, but only if it matches the value already on the funeral (which may be null). Violating this returns **409 Conflict**.
+
+5. **HTTP response for violations**: Attempting to interact with a funeral via the wrong version returns **409 Conflict**. This is a permanent signal — the funeral will not become accessible from the other version.
+
+6. **Lookup filtering**: Both v1 and v2 lookup endpoints silently exclude funerals that are locked to the other version, rather than returning a 409 Conflict. See the [Lookup Filtering](#lookup-filtering) section for details.
 
 ---
 
-## How Version Blocking Works
+## How Version Locking Works
 
-**Blocking happens when a system first interacts with a funeral:**
+**Locking happens when a system first interacts with a funeral:**
 
-- First POST to v1 endpoints → v2 track blocked
-- First POST to v2 endpoints → v1 track blocked
-- Once blocked, the opposite track remains blocked permanently
+- First POST to v1 endpoints → funeral locked to v1
+- First POST to v2 endpoints → funeral locked to v2
+- Once locked, the other version cannot be used for this funeral
 
 **Special case: Altinn responsibility form**
 
 When a stakeholder submits the responsibility form via Altinn as the first action, DGM doesn't know which version track will be used. Therefore:
 - An event is emitted on **both** v1 and v2 tracks
-- No track is blocked yet
-- The track is only blocked when a system makes the first POST to either v1 or v2 endpoints
+- Funeral not yet locked to a version
+- The funeral is only locked when a system makes the first POST to either v1 or v2 endpoints
 
 **Why mixing is not allowed:**
 
@@ -45,11 +47,15 @@ V1 uses responsibility statements + v0916 PDF attachments. V2 uses structured pe
 
 **Detecting which track is active:**
 
-- Receive `no.dgm.v1.funeral.updated` event → v1 active, v2 blocked
-- Receive `no.dgm.v2.funeral.updated` event → v2 active, v1 blocked
-- Receive events on both tracks → no track blocked yet (Altinn form submitted, waiting for first POST)
+- Receive `no.dgm.v1.funeral.updated` event → funeral locked to v1
+- Receive `no.dgm.v2.funeral.updated` event → funeral locked to v2
+- Receive events on both tracks → funeral not yet locked (Altinn form submitted, waiting for first POST)
 
 Subscribe to both event types and route based on which event you receive.
+
+**API response for version-locked funerals:**
+
+Attempting to write to a funeral via the wrong version returns `409 Conflict`. This applies to all write endpoints (POST petitions, add stakeholder, confirm read, etc.). Treat 409 as a permanent signal — the funeral will not become accessible from the other version at a later point.
 
 ---
 
@@ -59,14 +65,17 @@ Subscribe to both event types and route based on which event you receive.
 
 **Must support both v1 and v2 simultaneously** because - without support for both versions - a funeral home system won't be allowed to submit via v2 because the data might not be receivable in your end. 
 
-**Initial POST constraint:**
-- ❌ Cannot make initial POST when petition specifies a `funeralHomeId`
-- ✅ Can make initial POST without specifying funeral home
-- ✅ Can make subsequent POSTs on funerals that already have data
+**Version lock initiation constraint:**
+- ❌ Cannot make the first POST (that would lock the version) when the funeral already has a funeral home set → **409 Conflict**
+- ✅ Can make the first POST if no funeral home is set on the funeral yet
 
-**Why:** You don't know if the funeral home supports v1 or v2. Blocking the wrong track would prevent them from interacting with the funeral.
+**Why:** If the funeral has a funeral home, the version lock should be initiated by that funeral home's system — not yours. You cannot know which version the funeral home supports, and locking it to the wrong version would prevent the funeral home from interacting entirely.
 
-**Impact:** Funeral homes typically initiate data flow, so this likely affects only a small number of cases.
+**Funeral home change constraint:**
+- ❌ Cannot send a `funeralHomeId` that differs from the one currently on the funeral → **409 Conflict**
+- ✅ Can submit petitions that leave the funeral home unchanged from what it already is.
+
+**Why:** You cannot know which version the funeral home supports. DGM must ensure the funeral home is always set by the funeral home's own system when a funeral home is engaged.
 
 ### Funeral Homes
 
@@ -87,14 +96,21 @@ Use this decision tree to determine what actions you can take:
 ### For Graveyard Authorities and Crematoriums
 
 ```
-Is this the FIRST POST on this funeral?
-├─ YES
-│  └─ Does the petition specify a funeralHomeId?
-│     ├─ YES → ❌ NOT ALLOWED during transition
-│     └─ NO → ✅ Allowed (use v2)
-└─ NO (funeral already has data)
-   └─ ✅ Allowed (use the same track that's already active)
+Does your petition include a `funeralHomeId` that differs from what is currently on the funeral?
+├─ YES → ❌ NOT ALLOWED — GPM/CREM cannot change the funeral home (409 Conflict)
+└─ NO
+   └─ Is the funeral already version-locked?
+      ├─ NO (not locked yet)
+      │  └─ Does the funeral already have a funeral home set?
+      │     ├─ YES → ❌ NOT ALLOWED — GPM/CREM cannot initiate the version lock (409 Conflict)
+      │     └─ NO  → ✅ Allowed — your POST will lock the version
+      └─ YES (already locked)
+         └─ Is it locked to a different version than you are using?
+            ├─ YES → ❌ NOT ALLOWED (409 Conflict)
+            └─ NO  → ✅ Allowed
 ```
+
+**Lookup endpoints filter by version:** If you query a funeral via a lookup endpoint and the funeral is locked to a different version, it will not appear in the results. You will receive an empty result — not a 409 error. Always use the lookup endpoint that matches the version track you are operating on.
 
 ### For Funeral Homes
 
@@ -105,6 +121,17 @@ Have you migrated to v2?
 └─ NO
    └─ ✅ Use v1 for all new funerals
 ```
+
+---
+
+## Lookup Filtering
+
+Both v1 and v2 lookup endpoints filter results by version lock:
+
+- **V1 lookup** returns only funerals that are unlocked or locked to v1. Funerals locked to v2 are silently excluded.
+- **V2 lookup** returns only funerals that are unlocked or locked to v2. Funerals locked to v1 are silently excluded.
+
+This means you will get a filtered set of funerals, not a 409 Conflict, if you query for a funeral that is locked to the other version.
 
 ---
 
