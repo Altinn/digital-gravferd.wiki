@@ -165,6 +165,29 @@ v2 removes `currentStatement` and `hasResponsible` from the response. In replace
 
 The response can be used to determine if the stakeholder is funeral responsible or not, or if someone else is.
 
+### Returns 400 when the lookup SSN belongs to a deceased stakeholder
+
+**V1 behavior:**
+
+`POST /dgm/api/v1/funeral-lookup` returns an empty list `[]` when the SSN belongs to a person who is deceased (i.e., any stakeholder record with that SSN has a `DeathDate` set). This is a non-breaking change — callers that already handle an empty list will continue to work.
+
+**V2 behavior:**
+
+`POST /dgm/api/v2-draft/funeral-lookup` returns `400 Bad Request` with a ProblemDetails body when the SSN belongs to a deceased person:
+
+```json
+{
+    "title": "Person is deceased",
+    "detail": "The person is deceased and cannot be responsible for a funeral",
+    "status": 400,
+    "type": "https://www.rfc-editor.org/rfc/rfc9110#section-15.5.1"
+}
+```
+
+**Rationale:** A deceased person cannot be a funeral responsible (gravferdsansvarlig). Returning an explicit error in V2 makes the reason for the failed lookup clear to integrators, rather than silently returning an empty list.
+
+**Action for integrators:** Handle `400 Bad Request` on `POST /v2/funeral-lookup`. 
+
 ### Removes createIfNoEdm from payload to stakeholder endpoint
 
 **v1 behavior:** 
@@ -402,7 +425,7 @@ This section aims to provide an overview of what endpoints are continued or are 
 
 | V1 Endpoint | V2 Endpoint | Notes |
 | - | - | - |
-| `POST: /dgm/api/v1/funeral-lookup` | `POST: /dgm/api/v2/funeral-lookup` | [Changes to response](#changes-to-response-from-funeral-lookup-endpoint) |
+| `POST: /dgm/api/v1/funeral-lookup` | `POST: /dgm/api/v2/funeral-lookup` | [Changes to response](#changes-to-response-from-funeral-lookup-endpoint), [deceased stakeholder validation](#returns-400-when-the-lookup-ssn-belongs-to-a-deceased-stakeholder) |
 
 ### Funerals
 

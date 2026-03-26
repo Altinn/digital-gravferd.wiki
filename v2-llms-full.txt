@@ -134,6 +134,18 @@ Response `200 OK`:
 ```
 - `funeralResponsibleId`: `null` if no one has claimed responsibility; otherwise the `stakeholderId` of the funeral responsible.
 
+Error responses:
+- `400 Bad Request` — returned when the SSN belongs to a deceased person. Body is a ProblemDetails object:
+```json
+{
+    "title": "Person is deceased",
+    "detail": "The person is deceased and cannot be responsible for a funeral",
+    "status": 400,
+    "type": "https://www.rfc-editor.org/rfc/rfc9110#section-15.5.1"
+}
+```
+A deceased person cannot be a funeral responsible (gravferdsansvarlig). Handle this explicitly and surface a meaningful error to the user.
+
 ---
 
 ### Funerals
