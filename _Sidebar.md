@@ -28,6 +28,7 @@
 - [Submit Petition](v2-integration-guides-petition)
 
 **Other**
+- [V2 documentation changelog](v2-integration-changelog)
 - [API Reference](v2-integration-api-reference)
 - [Glossary](v2-integration-glossary)
 - [FAQ](v2-integration-faq)
