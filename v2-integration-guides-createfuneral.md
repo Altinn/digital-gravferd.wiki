@@ -24,7 +24,13 @@ However, the time between death and an electronic death certificate can be quite
 Use the [create funeral](http://sfvt.apps.tt02.altinn.no/dgm/openapi/scalar-ui/#dgm-api-v2-draft/tag/funerals/POST/dgm/api/v2-draft/funerals) endpoint to manually create a funeral.
  
 When you create a funeral for a deceased person who has not yet been confirmed dead in Folkeregisteret, the `funeral` in DGM will be created **without a death date** and in an **unconfirmed state**.
- 
+
+## Errors
+
+- `400 Bad Request` — the request was rejected. Common reasons:
+  - The provided `deceasedSsn` is not a valid Norwegian fødselsnummer (Folkeregisteret rejected the lookup).
+  - The person was not found in Folkeregisteret.
+
 ## Unconfirmed Funeral State
 
 A funeral in an unconfirmed state has the following characteristics:

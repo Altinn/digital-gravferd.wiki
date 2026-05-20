@@ -161,7 +161,10 @@ Request:
 }
 ```
 
-Response: `200 OK` on success, `400 Bad Request` if invalid.
+Response: `200 OK` on success.
+
+Error responses:
+- `400 Bad Request` — when the provided `deceasedSsn` is not a valid Norwegian fødselsnummer (rejected by Folkeregisteret), or when the person is not found in Folkeregisteret. Body is a problem details object; the `detail` describes which case applies.
 
 **GET /dgm/api/v2/funerals/{funeralId}** — Get funeral state
 
