@@ -27,6 +27,14 @@ Use the [add stakeholder](https://sfvt.apps.tt02.altinn.no/dgm/openapi/scalar-ui
 
 Under the hood, DGM will fetch the subject from Folkeregisteret and add them to the funeral. A new funeral lookup on the subject after adding it as a stakeholder will show the funeral in the response.
 
+## Errors
+
+- `400 Bad Request` — the request was rejected. Common reasons:
+  - The provided `ssn` is not a valid Norwegian fødselsnummer (Folkeregisteret rejected the lookup).
+  - The person was not found in Folkeregisteret.
+  - The stakeholder is already attached to the funeral.
+- `404 Not Found` — no funeral was found for the provided `deceasedSsn`.
+
 ## ⚠️ Remarks 
 
 - Stakeholders added in this way are notified when they have a petition to sign, but are not notified about changes to the funeral if other stakeholders have taken responsibility.

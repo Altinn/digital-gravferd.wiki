@@ -404,7 +404,9 @@ Response `200 OK`: Raw GUID string (the new `stakeholderId`):
 "06bfd3ce-2a81-4e7a-be75-d3a992ba0c89"
 ```
 
-Returns `400 Bad Request` if the stakeholder already exists on the funeral.
+Error responses:
+- `400 Bad Request` — when the stakeholder is already attached to the funeral, when the provided `ssn` is not a valid Norwegian fødselsnummer (rejected by Folkeregisteret), or when the person is not found in Folkeregisteret. Body is a problem details object; the `detail` describes which case applies.
+- `404 Not Found` — when no funeral exists for the provided `deceasedSsn`.
 
 ---
 
