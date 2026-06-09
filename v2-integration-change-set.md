@@ -128,7 +128,7 @@ In v1, `GET /v1/funeral-petitions/{partyId}` returned a composite response conta
 In v2, this information is split:
 
 - **Petition data:** `GET /v2/petitions/{submissionId}` returns the raw submitted petition data (`stakeholderId`, `data`, `signedAt`). It no longer includes deceased or party information.
-- **Funeral state:** `GET /v2/funerals/{funeralId}` returns the current state of the funeral (`deceased`, `stakeholders`, `gfa`). It does not include petition details like responsibility statement, grave, or rites.
+- **Funeral state:** `GET /v2/funerals/{funeralId}` returns the current state of the funeral (`deceased`, `stakeholders`, `funeralResponsible`). It does not include petition details like responsibility statement, grave, or rites. Returns `404 Not Found` if the funeral has no confirmed death date (unconfirmed funeral).
 
 Consumers who relied on the v1 composite response will need to call both endpoints to get the equivalent information.
 
@@ -483,11 +483,13 @@ All v1 endpoints will be deprecated as the stable release of v2 becomes availabl
 - `POST: /dgm/api/v2/funerals`: Creates a funeral if it does not exist in DGM yet. Takes a `deceasedSsn` in the request body. Please refer to the [guide on funeral creation](v2-integration-guides-createfuneral) for important details on this.
 - `GET: /dgm/api/v2/funerals/{funeralId}`: Returns the current state that DGM holds on the funeral. The response contains:
   - `id` - Funeral ID
-  - `deceased` - Name and address of the deceased
+  - `deceased` - Name, address, date of death (`deathDate`), and place of death municipality (`placeOfDeathMunicipality`) of the deceased. `deathDate` and `placeOfDeathMunicipality` are nullable.
   - `stakeholders` - List of stakeholders with ID, SSN, phone, and email
-  - `gfa` - The funeral responsible (nullable), same shape as a stakeholder
+  - `funeralResponsible` - The funeral responsible (nullable), same shape as a stakeholder
   
   Note: This endpoint does not return petition details such as responsibility statement, grave, or rites. Use `GET /v2/petitions/{submissionId}` for that.
+
+  Note: Returns `404 Not Found` if the funeral has no confirmed death date in Folkeregisteret (unconfirmed funeral). The funeral becomes accessible once the death is confirmed.
 
 ## General information
 

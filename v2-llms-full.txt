@@ -178,7 +178,9 @@ Response `200 OK`:
         "name": "SKJØR FARGE",
         "address": {
             "municipality": "0301"
-        }
+        },
+        "deathDate": "2026-05-30",
+        "placeOfDeathMunicipality": "3019"
     },
     "stakeholders": [
         {
@@ -188,7 +190,7 @@ Response `200 OK`:
             "email": "test@example.com"
         }
     ],
-    "gfa": {
+    "funeralResponsible": {
         "id": "06bfd3ce-2a81-4e7a-be75-d3a992ba0c89",
         "ssn": "21833148955",
         "phone": "12345678",
@@ -196,7 +198,12 @@ Response `200 OK`:
     }
 }
 ```
-- `gfa`: The funeral responsible (gravferdsansvarlig). `null` if no one has claimed responsibility.
+- `deceased.deathDate`: Nullable date (`YYYY-MM-DD`). The confirmed date of death from Folkeregisteret.
+- `deceased.placeOfDeathMunicipality`: Nullable string. Municipality number where the death occurred (e.g. `"3019"`).
+- `funeralResponsible`: The funeral responsible (gravferdsansvarlig). `null` if no one has claimed responsibility.
+
+Error responses:
+- `404 Not Found` — the funeral exists internally but has no confirmed death date (unconfirmed funeral). The funeral will become accessible once Folkeregisteret confirms the death.
 
 ---
 
