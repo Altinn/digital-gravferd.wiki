@@ -26,6 +26,7 @@
 - [Ash Scattering Permit](v2-integration-guides-ashscatteringpermit)
 - [Stakeholder Contact Details/Address](v2-integration-guides-contactdetails)
 - [Submit Petition](v2-integration-guides-petition)
+- [Test Regime](v2-integration-test-regime)
 
 **Other**
 - [V2 documentation changelog](v2-integration-changelog)
