@@ -843,9 +843,9 @@ Events follow the CloudEvents specification:
 
 ## Grave Consent
 
-When a petition includes grave data and the grave responsible is someone other than the funeral responsible and the deceased, DGM initiates a separate consent flow. The grave responsible receives an Altinn signing instance. No action is needed from the integrating system — this is automatic.
+When a petition includes grave data and the `graveResponsibleSsn` identifies a person who is neither the funeral responsible nor the deceased, the grave information is transferred to the graveyard authority via the `no.dgm.v2.funeral.updated` event — the same event path used for all other funeral updates. No separate consent flow is started automatically by DGM.
 
-DGM deduplicates consent — resubmitting a petition with unchanged grave data does not create a new consent instance.
+An explicit consent-initiation API — where the graveyard authority itself triggers the consent process — is planned for v2.1 (tracked in issue #944). It is not implemented yet.
 
 Grave consent status is currently not exposed via the API.
 

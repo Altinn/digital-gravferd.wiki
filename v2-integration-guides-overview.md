@@ -201,40 +201,15 @@ graph TB
 
 ## Grave Consent
 
-When a petition includes grave data, DGM may initiate a **separate consent flow** for the grave responsible. This happens when the person designated as grave responsible is someone different from both the funeral responsible and the deceased. In such cases, DGM collects the grave responsible's explicit consent before proceeding.
+When a petition includes grave data and the `graveResponsibleSsn` identifies a person who is neither the funeral responsible nor the deceased, the grave information is forwarded to the graveyard authority via the standard `no.dgm.v2.funeral.updated` event. No separate consent flow is started automatically by DGM.
 
-There are two scenarios:
-- **New grave**: The grave responsible must consent to becoming responsible for a new grave.
-- **Existing grave**: The grave responsible must consent to the funeral responsible using their existing grave for the burial.
+There are two grave scenarios that involve a distinct grave responsible:
+- **New grave**: The grave responsible is the person who will take responsibility for the new grave.
+- **Existing grave**: The grave responsible is the existing owner of the grave.
 
-This consent flow is entirely separate from the petition signing. It targets a different person (the grave responsible, not the funeral responsible) and uses a different Altinn app. The grave responsible can find and approve the consent in their Altinn inbox.
+In both cases, the graveyard authority receives the petition data through the normal event flow. The graveyard authority is then responsible for handling the matter of consent with the grave responsible through their own process.
 
-```mermaid
-sequenceDiagram
-    participant FH as Funeral Home System
-    participant DGM
-    participant Altinn
-    participant Stakeholder as Funeral Responsible
-    participant GR as Grave Responsible
-
-    FH->>DGM: Submit petition (with grave data)
-    DGM->>Altinn: Create responsibility statement signing instance
-    DGM->>Stakeholder: SMS notification
-
-    Stakeholder->>Altinn: Sign responsibility statement
-
-    Note over DGM: Petition applied to funeral
-
-    alt Grave responsible ≠ Funeral responsible
-        DGM->>Altinn: Create grave consent instance
-        GR->>Altinn: Review and approve consent
-        Altinn->>DGM: Consent approved
-    end
-```
-
-DGM automatically deduplicates consent requests — if the grave data has not changed since the last consent, no new consent instance will be created. This means that resubmitting a petition with the same grave data will not create unnecessary noise for the grave responsible.
-
-> Grave consent status is currently not exposed via the API, but may be added to the funeral state endpoint (`GET /dgm/api/v2/funerals/{funeralId}`) in the future.
+An explicit consent-initiation API — where the graveyard authority itself triggers a consent request directly in DGM is planned for v2.1. It is not implemented yet.
 
 Read more about grave data in the [petition guide](v2-integration-guides-petition#grave).
 

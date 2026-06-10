@@ -340,20 +340,13 @@ Because `expectedAttributes` is part of the public contract, integrators should 
 
 #### Grave responsible consent
 
-When the petition is signed and the grave data is applied to the funeral, DGM evaluates whether a grave consent flow should be initiated. Consent is required when all of the following conditions are met:
-- A `graveResponsibleSsn` is provided
-- The grave responsible is **not** the deceased
-- The grave responsible is **not** the funeral responsible
+When a `graveResponsibleSsn` is provided and the person is neither the deceased nor the funeral responsible, the grave information is transferred to the graveyard authority via the standard `no.dgm.v2.funeral.updated` event. DGM does not automatically start a separate consent flow.
 
-When consent is required, DGM automatically creates a separate Altinn signing instance for the grave responsible. This is a different Altinn app from the petition signing — no action is needed from the integrating system.
+The graveyard authority is responsible for handling the matter of consent with the grave responsible through their own process.
 
-The consent flow has two variants depending on the grave type:
-- **New grave**: The grave responsible consents to becoming responsible for a new grave.
-- **Existing grave**: The grave responsible consents to allow the funeral responsible to use their existing grave for the burial.
+An explicit consent-initiation API — where the graveyard authority itself triggers a consent request directly in DGM — is planned for v2.1 (issue #944). It is not implemented yet.
 
-DGM deduplicates consent requests. If a petition is resubmitted with the same grave data as a previous consent, no new consent instance will be created. This prevents unnecessary notifications to the grave responsible.
-
-> Grave consent status is currently not exposed via the API, but may be added to the funeral state endpoint in the future.
+> Grave consent status is currently not exposed via the API.
 
 ### Rites
 
@@ -424,7 +417,7 @@ The possible parts in a petition are:
 
 **Example:** A funeral home first submits a petition with `responsibilityStatement` and `grave`. Later, rites are decided. The funeral home can submit a new petition containing only `rites`, and DGM will merge the previously applied `responsibilityStatement` and `grave` into this new submission.
 
-Every petition submission — including updates — can trigger a new signing flow or grave consent flow. For responsibility statement signing, the stakeholder will receive an SMS and must sign the petition again in Altinn before the changes take effect. 
+Every petition submission — including updates — triggers a new signing flow. The stakeholder will receive an SMS and must sign the petition again in Altinn before the changes take effect.
 
 > ⚠️ **Avoid unnecessary re-posts.** Each submission with a new `responsibilityStatement` generates an SMS notification to the stakeholder. Implement safeguards in your system to prevent accidental duplicate submissions, as this creates unnecessary noise for the bereaved.
 

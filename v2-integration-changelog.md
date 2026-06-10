@@ -4,6 +4,10 @@ Log of changes to the V2 integration documentation.
 
 ---
 
+## 2026-06-10
+
+- **Grave consent auto-trigger removed:** DGM V2 no longer automatically starts a grave-consent flow when a petition's `graveResponsibleSsn` differs from the funeral responsible and the deceased. Grave information continues to reach the graveyard authority via the standard `no.dgm.v2.funeral.updated` event. An explicit consent-initiation API for graveyard authorities is planned for v2.1. Updated `v2-integration-guides-overview.md`, `v2-integration-guides-petition.md`, and `v2-llms-full.txt`.
+
 ## 2026-06-09
 
 - **New fields on funeral-state endpoint:** `GET /dgm/api/v2/funerals/{funeralId}` now returns two additional fields on the `deceased` object: `deathDate` (nullable date, `YYYY-MM-DD`) and `placeOfDeathMunicipality` (nullable string, municipality number). Both fields are always present in the JSON response; `null` when the value is not available. Updated `v2-llms-full.txt` and `v2-integration-change-set.md`.
