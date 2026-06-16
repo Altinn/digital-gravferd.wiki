@@ -4,6 +4,10 @@ Log of changes to the V2 integration documentation.
 
 ---
 
+## 2026-06-15
+
+- **existingGrave: three fields now optional (issue #979, PR #732):** `graveReference`, `lastBuriedPersonName`, and `lastBurialYear` on the `existingGrave` block of `POST /dgm/api/v2-draft/petitions` are now optional (nullable). Only `graveResponsibleSsn` and `graveyardId` remain required. Conditional format validation still applies when the field is present. This is non-breaking for senders; GET consumers (GFB, GPM, KREM) must now handle these three fields as potentially null. Senders should omit fields they do not know rather than sending guessed or placeholder values. An explicit "vet ikke" mechanism and stricter validation rules are planned for v2.1+. Updated `v2-integration-guides-petition.md` and `v2-llms-full.txt`.
+
 ## 2026-06-10
 
 - **Grave consent auto-trigger removed:** DGM V2 no longer automatically starts a grave-consent flow when a petition's `graveResponsibleSsn` differs from the funeral responsible and the deceased. Grave information continues to reach the graveyard authority via the standard `no.dgm.v2.funeral.updated` event. An explicit consent-initiation API for graveyard authorities is planned for v2.1. Updated `v2-integration-guides-overview.md`, `v2-integration-guides-petition.md`, and `v2-llms-full.txt`.

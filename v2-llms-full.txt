@@ -314,12 +314,14 @@ Optional. Only allowed when a burial location is specified (in the responsibilit
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `graveyardId` | string (uuid) | Yes | SOSI standard graveyard identifier |
-| `graveReference` | string | Yes | Reference to the existing grave (max 256 chars) |
 | `graveResponsibleSsn` | string | Yes | SSN (11 digits) of the existing grave responsible |
-| `lastBuriedPersonName` | string | Yes | Name of last person buried (max 256 chars) |
-| `lastBurialYear` | string | Yes | 4-digit year |
+| `graveReference` | string or null | No | Reference to the existing grave (max 256 chars). Omit if unknown — do not send guessed values |
+| `lastBuriedPersonName` | string or null | No | Name of last person buried (max 256 chars). Omit if unknown |
+| `lastBurialYear` | string or null | No | 4-digit year of last burial. Omit if unknown |
 | `graveResponsibleEmail` | string or null | No | Email of grave responsible |
 | `graveResponsiblePhone` | string or null | No | Phone of grave responsible (max 16 chars) |
+
+Note: `graveReference`, `lastBuriedPersonName`, and `lastBurialYear` are aids for the graveyard authority to locate the grave — not formal keys. Send them when you have reliable data; omit them otherwise. GET consumers must handle all three as potentially null.
 
 ##### rites
 
@@ -717,7 +719,7 @@ These are the business rules enforced by DGM when submitting a petition. Violati
 - Exactly one of `newGrave` or `existingGrave` must be provided.
 - `graveyardId` must reference an existing graveyard (KA dataset).
 - For `newGrave`: `graveTypeCode` must be valid, `graveResponsibleSsn` must not be the deceased's SSN.
-- For `existingGrave`: `graveResponsibleSsn` must be 11 digits, `graveReference` max 256 chars, `lastBurialYear` must be 4 digits.
+- For `existingGrave`: `graveResponsibleSsn` must be 11 digits. When present: `graveReference` max 256 chars, `lastBuriedPersonName` max 256 chars, `lastBurialYear` must match `^\d{4}$`.
 - `deceasedGraveResponsibleMunicipalityIds` entries must be 4-digit numeric strings.
 
 ### Rites rules

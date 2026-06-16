@@ -331,12 +331,16 @@ Because `expectedAttributes` is part of the public contract, integrators should 
 | Field | Required | Type | Description |
 |-------|----------|------|-------------|
 | `graveyardId` | Yes | string (uuid) | SOSI standard identifier for the graveyard. |
-| `graveReference` | Yes | string | Reference to the existing grave at the graveyard. |
 | `graveResponsibleSsn` | Yes | string | SSN of the person responsible for the existing grave. |
-| `lastBuriedPersonName` | Yes | string | Name of the last person buried in the grave. |
-| `lastBurialYear` | Yes | string | Year of the last burial in the grave. |
+| `graveReference` | No | string or null | Reference to the existing grave at the graveyard (max 256 chars). Omit if unknown rather than guessing. |
+| `lastBuriedPersonName` | No | string or null | Name of the last person buried in the grave (max 256 chars). Omit if unknown. |
+| `lastBurialYear` | No | string or null | Year of the last burial in the grave (4-digit format, e.g. `"2015"`). Omit if unknown. |
 | `graveResponsibleEmail` | No | string or null | Email of the grave responsible. |
 | `graveResponsiblePhone` | No | string or null | Phone number of the grave responsible. |
+
+> **Sender guidance:** These three optional fields help the graveyard authority locate the grave. Send them when you have reliable data; **omit them when you do not** — incorrect values are more harmful than absent ones. DGM forwards whatever is provided without validation against a grave registry.
+>
+> Note for GET consumers (GFB, GPM, KREM): All three fields may be `null` in petition responses. Consumers must handle absent values.
 
 #### Grave responsible consent
 
