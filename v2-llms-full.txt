@@ -277,9 +277,9 @@ The `data` object has three parts, each individually optional due to the merge s
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
-| `ashHandling` | string | Yes | One of: `UrnBurial`, `ShipAbroad`, `SpreadAshes`, `DecideLater` |
+| `ashHandling` | string | Yes | One of: `UrnBurial`, `ShipAbroad`, `AshScattering`, `DecideLater` |
 | `urnBurialLocationId` | string or null | When ashHandling=UrnBurial | Municipality number for urn burial. Must be null otherwise |
-| `hasAshSpreadingPermit` | boolean or null | When ashHandling=SpreadAshes | Must be null when ashHandling is not SpreadAshes |
+| `hasAshScatteringPermit` | boolean or null | When ashHandling=AshScattering | Must be null when ashHandling is not AshScattering |
 | `crematoriumId` | string or null | No | Organization number (9 digits) of the crematorium |
 | `urnProvider` | string or null | No | One of: `Other`, `Crematorium` |
 
@@ -705,9 +705,9 @@ These are the business rules enforced by DGM when submitting a petition. Violati
 - When the requesting actor is a funeral home, `funeralHomeId` must match the `dgm-actor-id` header.
 
 ### Cremation rules
-- `ashHandling` is required (one of: `UrnBurial`, `ShipAbroad`, `SpreadAshes`, `DecideLater`).
+- `ashHandling` is required (one of: `UrnBurial`, `ShipAbroad`, `AshScattering`, `DecideLater`).
 - `urnBurialLocationId` is required when `ashHandling` is `UrnBurial`; must be null otherwise. Must reference a valid location.
-- `hasAshSpreadingPermit` is required when `ashHandling` is `SpreadAshes`; must be null otherwise.
+- `hasAshScatteringPermit` is required when `ashHandling` is `AshScattering`; must be null otherwise.
 - `crematoriumId`, when provided, must be exactly 9 digits and reference an existing crematorium.
 
 ### Coffin burial rules
@@ -748,11 +748,11 @@ These are the business rules enforced by DGM when submitting a petition. Violati
 
 All enums are serialized as strings in JSON.
 
-### HandlingOfAshes
+### AshHandling (V2)
 Used in `cremation.ashHandling`:
 - `UrnBurial` — ashes buried in an urn
 - `ShipAbroad` — ashes shipped abroad
-- `SpreadAshes` — ashes scattered (requires permit)
+- `AshScattering` — ashes scattered (requires permit)
 - `DecideLater` — decision deferred
 
 ### UrnProvider

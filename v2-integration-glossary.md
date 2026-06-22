@@ -32,7 +32,7 @@
 - **Coffin Burial**: A funeral type where the deceased is buried in a coffin. The petition specifies the burial municipality or whether the coffin is shipped abroad.
 - **Grave (New Grave / Existing Grave)**: The grave part of a petition. A new grave means a grave must be prepared at a graveyard. An existing grave means the deceased will be buried in a grave that already exists. Mutually exclusive.
 - **Rite**: A ceremony or event performed during the funeral. Each rite describes what will happen (type code), when (timestamp), and where (location name). A petition can contain multiple rites.
-- **Ash Handling**: How cremation ashes are handled. One of: `UrnBurial` (buried in an urn), `ShipAbroad`, `SpreadAshes` (requires a permit), or `DecideLater`.
+- **Ash Handling**: How cremation ashes are handled. One of: `UrnBurial` (buried in an urn), `ShipAbroad`, `AshScattering` (requires a permit), or `DecideLater`.
 
 ## Integration-specific terms
 

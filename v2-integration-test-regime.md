@@ -131,7 +131,7 @@ DGM supports uploading and downloading this declaration on the stakeholder that 
 - Verify that you can download the declaration via `GET /dgm/api/v2/stakeholder/:stakeholderId/declaration`*
 
 \*It's worth noting that the files are virus scanned, and even though this should happen almost instantly, it is an asynchronous process, and it may take a minute.
-### Test case 8 - Upload ash spreading permits to a stakeholder
+### Test case 8 - Upload ash scattering permits to a stakeholder
 When the person is cremated, the funeral responsible may decide what to do with the ashes. In some cases, they decide to scatter the ashes in the nature. In these cases, the funeral responsible needs a permit to do so in order for the crematorium to hand out the urn from the crematorium.
 
 DGM supports uploading, listing all, and downloading ash scattering permits. A permit is only valid for one county, so the endpoints are built around being able to upload zero-to-many permits. By uploading an ash scattering permit, the process may become simpler for the crematorium in order to hand out the urn of ashes.

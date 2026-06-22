@@ -140,7 +140,7 @@ A funeral is either a cremation or a coffin burial — never both. Set one to an
     "crematoriumId": "123456789",
     "ashHandling": "UrnBurial",
     "urnBurialLocationId": "3019",
-    "hasAshSpreadingPermit": false,
+    "hasAshScatteringPermit": false,
     "urnProvider": null
 },
 "coffinBurial": null
@@ -149,9 +149,9 @@ A funeral is either a cremation or a coffin burial — never both. Set one to an
 | Field | Type | Description |
 |-------|------|-------------|
 | `crematoriumId` | string or null | Organization number of the crematorium. Must be exactly 9 digits. |
-| `ashHandling` | string (**required**) | How the ashes should be handled. One of: `UrnBurial`, `ShipAbroad`, `SpreadAshes`, `DecideLater`. |
+| `ashHandling` | string (**required**) | How the ashes should be handled. One of: `UrnBurial`, `ShipAbroad`, `AshScattering`, `DecideLater`. |
 | `urnBurialLocationId` | string or null | Municipality number where the urn should be buried. **Required** when `ashHandling` is `UrnBurial`, must be `null` otherwise. |
-| `hasAshSpreadingPermit` | boolean or null | Whether an ash spreading permit has been obtained. **Required** when `ashHandling` is `SpreadAshes`, must be `null` otherwise. |
+| `hasAshScatteringPermit` | boolean or null | Whether an ash scattering permit has been obtained. **Required** when `ashHandling` is `AshScattering`, must be `null` otherwise. |
 | `urnProvider` | string or null | Who provides the urn. One of: `Other`, `Crematorium`. |
 
 ### Grave
