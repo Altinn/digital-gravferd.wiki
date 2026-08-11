@@ -32,7 +32,7 @@ In this test case, the system under test is verifying that it has a working even
 - An event should be received on your webhook. This may take around 2 minutes.
 - Verify that your customer is present in one of the fields indicating relevant actors for the event. If not, terminate.
 - The `submissionId` property of the event data payload is used to fetch the petition at `GET /dgm/api/v2/petitions/:submissionId` successfully
-- The `submissionId` is used to confirm that the petition was read by calling `POST /dgm/api/v2/petitions/:submissionId/` successfully
+- The `submissionId` is used to confirm that the petition was read by calling `POST /dgm/api/v2/petitions/:submissionId/confirm` successfully
 
 ### Test case 2 - Make a next of kin responsible for the funeral
 An untouched funeral doesn't have anyone responsible for it yet in DGM. DGM currently operates at the basis of first-come-first-serve for funeral responsibility. This means that the first next of kin that communicates their intent for the funeral to DGM, will become funeral responsible. _DGM does currently not support the change of funeral responsibility, but it will be supported in the future._
