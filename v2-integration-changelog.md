@@ -6,7 +6,7 @@ Log of changes to the V2 integration documentation.
 
 ## SCHEDULED FOR 2026-06-24
 
-- **BREAKING: ash scattering terminology unified (issue #1038):** Two V2 contract changes that require consumer updates. 
+- **BREAKING: ash scattering terminology unified:** Two V2 contract changes that require consumer updates. 
 
     1. The `cremation.ashHandling` enum value `SpreadAshes` is renamed to `AshScattering`.
 
