@@ -28,9 +28,9 @@ DGM allows multiple ash scattering permits to be uploaded for a stakeholder. Thi
 
 Therefore, there are three endpoints:
 
-1. [Upload permit](https://sfvt.apps.tt02.altinn.no/dgm/openapi/scalar-ui/#tag/stakeholder/POST/dgm/api/v2-draft/stakeholders/{stakeholderId}/ash-scattering-permits)
-2. [Get list of permits](https://sfvt.apps.tt02.altinn.no/dgm/openapi/scalar-ui/#tag/stakeholder/GET/dgm/api/v2-draft/stakeholders/{stakeholderId}/ash-scattering-permits)
-3. [Download permit](https://sfvt.apps.tt02.altinn.no/dgm/openapi/scalar-ui/#tag/stakeholder/GET/dgm/api/v2-draft/stakeholders/{stakeholderId}/ash-scattering-permits/{permitId})
+1. [Upload permit](https://sfvt.apps.tt02.altinn.no/dgm/openapi/scalar-ui/#dgm-api-v2/tag/stakeholder/POST/dgm/api/v2/stakeholders/{stakeholderId}/ash-scattering-permits)
+2. [Get list of permits](https://sfvt.apps.tt02.altinn.no/dgm/openapi/scalar-ui/#dgm-api-v2/tag/stakeholder/POST/dgm/api/v2/stakeholders/{stakeholderId}/ash-scattering-permits)
+3. [Download permit](https://sfvt.apps.tt02.altinn.no/dgm/openapi/scalar-ui/#dgm-api-v2/tag/stakeholder/GET/dgm/api/v2/stakeholders/{stakeholderId}/ash-scattering-permits/{permitId})
 
 Conceptually, it works like this:
 
