@@ -1,6 +1,6 @@
 # Authentication
 
-> **IMPORTANT**: This page is still under development. Changes may be done.
+> **IMPORTANT**: This page is stable for DGM v2.0 and the future v2.1 release. Changes might be might in the future.
 
 This page describes how to authenticate with the DGM API. For information about authorization, please refer to the [authorization](v2-integration-authorization) page.
 
